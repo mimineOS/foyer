@@ -337,6 +337,8 @@ async function send(col, o, form){
   mine.add(o.id); ls.set("foyer_mine", [...mine]);
   form.reset(); closeSheets();
   $("plus").setAttribute("aria-expanded", "false"); $("choices").classList.add("hide");
+  $("plusHint").textContent = "Appuie sur + pour faire une demande";
+  render();
   toast("Envoyé aux éducateurs ✓");
   return true;
 }
