@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foyer – sorties et repas</title>
+<meta name="claude:search" content="Application de foyer en français pour envoyer des demandes de sortie et des idées de repas, avec menu de la semaine, aversions des jeunes et inscription pour cuisiner. Interface sombre aux tons cyan, pensée pour le téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061418;--bg2:#0b2128;--card:#0f2b33;--line:#1a4550;--ink:#e6fbff;--mute:#8fb8c2;--cy:#67e8f9;--cyd:#0e7490;--cyx:#155e75;--ok:#4ade80;--no:#fb7185;--warn:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#0d3440 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:18px 18px 40px;min-height:100%}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--cy),var(--cyd));display:grid;place-items:center;color:#032a33;font:700 20px Sora}
+.top h1{font-size:22px;flex:1}
+.top small{display:block;font:500 13px Inter;color:var(--mute)}
+.chip{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.chip.on{color:var(--cy);border-color:var(--cyx)}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--mute)}
+.ghost:hover{color:var(--ink);border-color:var(--cyd)}
+</style>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">F</div>
+    <h1>Foyer<small id="who">Sorties et repas</small></h1>
+    <span class="chip" id="sync">Connexion…</span>
+    <button class="ghost hide" id="out">Changer</button>
+  </header>
+
+<style>
+.hero{padding:26px 0 10px}
+.hero h2{font-size:clamp(32px,8vw,46px);color:var(--ink)}
+.hero p{color:var(--mute);margin:12px 0 28px;max-width:34ch}
+.roles{display:grid;gap:14px}
+.role{display:flex;align-items:center;gap:16px;text-align:left;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.role:hover{border-color:var(--cyd);transform:translateY(-2px)}
+.role b{font:600 20px Sora;display:block}
+.role span{color:var(--mute);font-size:14px}
+.ico{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--cyx)}
+.ico svg{width:28px;height:28px;stroke:var(--cy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pin{margin-top:18px;padding:20px;border-radius:20px;background:var(--bg2);border:1px solid var(--cyx)}
+.pin label{font-weight:600;display:block;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+input,textarea,select{width:100%;min-height:48px;padding:12px 14px;font-size:16px;background:#071a1f;border:1px solid var(--line);border-radius:12px}
+input:focus,textarea:focus,select:focus{border-color:var(--cy);outline:none}
+textarea{min-height:96px;resize:vertical}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;background:var(--cy);color:#04262e;font-weight:700}
+.btn:hover{background:#a5f3fc}
+.btn.dark{background:var(--cyd);color:var(--ink)}
+.err{color:var(--no);font-size:14px;margin:10px 0 0;min-height:1em}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+  <section id="vRole">
+    <div class="hero">
+      <h2>Qui es-tu&nbsp;?</h2>
+      <p>Choisis ton espace. Pas besoin de donner ton prénom pour les demandes.</p>
+    </div>
+    <div class="roles">
+      <button class="role" id="rJeune">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+        <span><b>Je suis un jeune</b><span>Demandes, menu de la semaine, mes goûts</span></span>
+      </button>
+      <button class="role" id="rEdu">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <span><b>Je suis éducateur</b><span>Valider les demandes, faire le menu</span></span>
+      </button>
+    </div>
+    <form class="pin hide" id="pinForm">
+      <label for="pinIn">Code éducateur</label>
+      <div class="row">
+        <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" maxlength="8">
+        <button class="btn" type="submit">Entrer</button>
+      </div>
+      <p class="err" id="pinErr"></p>
+    </form>
+  </section>
+
+<style>
+.stage{display:grid;place-items:center;min-height:40vh;text-align:center}
+.plus{width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--cy) 40%,var(--cyd));color:#04262e;font:300 76px/1 Sora;box-shadow:0 0 0 12px #67e8f914,0 0 0 26px #67e8f90a,0 18px 50px #0e749066;transition:transform .2s}
+.plus:hover{transform:scale(1.05)}
+.plus[aria-expanded=true]{transform:rotate(45deg)}
+.stage p{color:var(--mute);margin:30px 0 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-10px;margin-bottom:26px}
+.choice{padding:18px 14px;border-radius:18px;background:var(--card);border:1px solid var(--cyx);text-align:center;font-weight:600;animation:pop .2s}
+.choice .ico{margin:0 auto 10px}
+.choice:hover{border-color:var(--cy)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.sec{font:600 15px Sora;color:var(--mute);margin:8px 0 12px}
+.lead{color:var(--mute);font-size:14px;margin:0 0 14px}
+.me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.me b{color:var(--ink)}
+.link{color:var(--cy);text-decoration:underline;min-height:32px;padding:0 4px}
+</style>
+  <section id="vJeune" class="hide">
+    <div class="tabs" role="tablist" id="jTabs">
+      <button class="tab" role="tab" data-jtab="dem">Demandes</button>
+      <button class="tab" role="tab" data-jtab="menu">Menu de la semaine</button>
+      <button class="tab" role="tab" data-jtab="gouts">Mes goûts</button>
+    </div>
+
+    <div id="jDem">
+      <div class="stage">
+        <div>
+          <button class="plus" id="plus" aria-expanded="false" aria-label="Nouvelle demande">+</button>
+          <p id="plusHint">Appuie sur + pour faire une demande</p>
+        </div>
+      </div>
+      <div class="choices hide" id="choices">
+        <button class="choice" id="cSortie"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Demande de sortie</button>
+        <button class="choice" id="cRepas"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 6 0 8v10"/></svg></span>Idée de repas</button>
+      </div>
+      <h3 class="sec">Mes envois</h3>
+      <div id="mine"></div>
+    </div>
+
+    <div id="jMenu" class="hide">
+      <div class="me" id="jMe"></div>
+      <p class="lead">Appuie sur « Je cuisine » pour aider à préparer un repas. Le nombre indique combien de personnes mangent.</p>
+      <div id="jGrid"></div>
+    </div>
+
+    <div id="jGouts" class="hide">
+      <p class="lead">Écris ton prénom et ce que tu n'aimes pas. Les éducateurs le verront quand ils font le menu.</p>
+      <form id="fAv">
+        <div class="f"><label for="avNom">Ton prénom</label><input id="avNom" required maxlength="30" autocomplete="off" placeholder="Ex. Léa"></div>
+        <div class="f"><label for="avTxt">Aliments ou repas que tu n'aimes pas <small>(un par ligne)</small></label><textarea id="avTxt" style="min-height:160px" placeholder="Champignons&#10;Poisson&#10;Choux de Bruxelles"></textarea></div>
+        <button class="btn" style="width:100%">Enregistrer</button>
+      </form>
+    </div>
+  </section>
+
+<style>
+.cards{display:grid;gap:14px}
+.big{position:relative;display:flex;align-items:center;gap:16px;padding:22px;border-radius:22px;text-align:left;background:linear-gradient(135deg,var(--cyx),var(--card));border:1px solid var(--cyd)}
+.big:hover{border-color:var(--cy)}
+.big b{font:600 21px Sora;display:block}
+.big span{color:var(--mute);font-size:14px}
+.big.soft{background:var(--card);border-color:var(--line)}
+.badge{position:absolute;top:-8px;right:-6px;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--no);color:#fff;font:700 15px/30px Inter;text-align:center;box-shadow:0 0 0 4px var(--bg)}
+.badge:empty,.badge[data-n="0"]{display:none}
+.back{margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin:10px 0 16px;overflow-x:auto}
+.tab{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tab[aria-selected=true]{background:var(--cy);color:#04262e;border-color:var(--cy);font-weight:600}
+.item{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.item h4{font:600 18px Sora;margin:0 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:13px;padding:3px 10px;border-radius:99px;background:#071a1f;border:1px solid var(--line);color:var(--mute)}
+.st{font-weight:600}.st.attente{color:var(--warn);border-color:#fbbf2455}.st.accepte{color:var(--ok);border-color:#4ade8055}.st.refuse{color:var(--no);border-color:#fb718555}
+.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .lbl{font-size:13px;color:var(--mute);margin-top:12px}
+.item ul{margin:6px 0;padding-left:20px}
+.why{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fb718514;border:1px solid #fb718540}
+.noteBox{margin-top:10px;padding:10px 12px;border-radius:12px;background:#67e8f910;border:1px solid var(--cyx)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{flex:1 1 120px;min-height:44px;border-radius:12px;font-weight:600}
+.ok{background:#4ade8022;color:var(--ok);border:1px solid #4ade8055}
+.no{background:#fb718522;color:var(--no);border:1px solid #fb718555}
+.empty{color:var(--mute);text-align:center;padding:30px 10px;border:1px dashed var(--line);border-radius:18px}
+.when{font-size:12px;color:var(--mute)}
+</style>
+  <section id="vEdu" class="hide">
+    <div id="eduHome" class="cards">
+      <button class="big" data-open="sorties">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+        <span><b>Demandes de sortie</b><span id="sumS">—</span></span>
+        <i class="badge" id="bS" data-n="0"></i>
+      </button>
+      <button class="big" data-open="repas">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 6 0 8v10"/></svg></span>
+        <span><b>Idées de repas</b><span id="sumR">—</span></span>
+        <i class="badge" id="bR" data-n="0"></i>
+      </button>
+      <button class="big" data-open="menu">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+        <span><b>Menu de la semaine</b><span id="sumM">—</span></span>
+      </button>
+      <button class="big" data-open="av">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>
+        <span><b>Aversions des jeunes</b><span id="sumA">—</span></span>
+      </button>
+      <button class="big soft" data-open="params">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></span>
+        <span><b>Changer le code</b><span>Code de l'espace éducateur</span></span>
+      </button>
+    </div>
+    <div id="eduList" class="hide">
+      <button class="ghost back" data-back>← Retour</button>
+      <h2 id="listTitle" style="font-size:28px"></h2>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="list"></div>
+    </div>
+
+<style>
+.mtools{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:14px 0 10px}
+.mtools .f{flex:1 1 160px;margin:0}
+.addMeal{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.addMeal input[type=text]{flex:3 1 170px}
+.addMeal input[type=number]{flex:1 1 80px}
+.addMeal .btn{flex:1 1 100px}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;min-height:70px;padding:10px;border:1px dashed var(--line);border-radius:16px;margin-bottom:6px;align-content:start}
+.pool:empty::before{content:"Crée un repas ci-dessus, puis glisse-le dans une case.";color:var(--mute);font-size:13px;grid-column:1/-1;align-self:center;text-align:center}
+.hint{font-size:13px;color:var(--mute);margin:0 0 14px;min-height:1.2em}
+.hint.on{color:var(--cy)}
+.mgrid{display:grid;grid-template-columns:78px 1fr 1fr;gap:6px}
+.mh{font:600 13px Sora;color:var(--mute);text-align:center;padding:2px 0}
+.mday{font:600 14px/1.2 Sora;display:flex;flex-direction:column;justify-content:center;padding:4px 2px}
+.mday small{font:500 11px Inter;color:var(--mute);margin-top:2px}
+.msep{grid-column:1/-1;font:600 12px Inter;color:var(--cy);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.slot{min-height:66px;border:1px dashed var(--line);border-radius:12px;padding:4px;display:grid;align-content:start;transition:border-color .15s,background .15s}
+.slot.over,.pool.over{border-color:var(--cy);background:#67e8f914}
+.picking .slot,.picking .pool{border-color:var(--cyd)}
+.slot.vide{place-items:center;align-content:center;color:var(--line);font-size:13px}
+.mcard{position:relative;padding:8px 28px 8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--cyx);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:13px}
+.mcard b{display:block;font:600 14px/1.2 Sora;overflow-wrap:anywhere}
+.mcard span{display:block;color:var(--mute);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.mcard .warnTxt{color:var(--warn)}
+.mcard.sel{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy)}
+.mcard.dragging{opacity:.3}
+.mcard.ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;box-shadow:0 14px 30px #000a;border-color:var(--cy)}
+.mcard .x{position:absolute;top:2px;right:2px;min-width:28px;height:28px;padding:0 4px;border-radius:8px;color:var(--mute);font-size:15px}
+.mcard .x:hover{color:var(--no)}
+.jmeal{padding:8px;border-radius:10px;background:var(--card);border:1px solid var(--cyx);font-size:13px}
+.jmeal b{display:block;font:600 14px/1.2 Sora;overflow-wrap:anywhere}
+.jmeal span{display:block;color:var(--mute);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.jmeal .nb{color:var(--ink);font-weight:600}
+.cook{margin-top:6px;width:100%;min-height:38px;border-radius:9px;border:1px solid var(--cyd);color:var(--cy);font-weight:600;font-size:13px}
+.cook.on{background:var(--cy);color:#04262e;border-color:var(--cy)}
+.avList{display:grid;gap:10px}
+.avItem{padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.avItem header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.avItem h4{font:600 17px Sora;margin:0;flex:1}
+.avItem .meta{margin:0}
+.avItem .ghost{min-height:36px;font-size:13px}
+</style>
+    <div id="eduMenu" class="hide">
+      <button class="ghost back" data-back>← Retour</button>
+      <h2 style="font-size:28px">Menu de la semaine</h2>
+      <div class="mtools">
+        <div class="f"><label for="mDebut">Mardi de début <small>(optionnel)</small></label><input id="mDebut" type="date"></div>
+        <button class="ghost" id="mReset">Nouvelle semaine</button>
+      </div>
+      <h3 class="sec">Repas à placer</h3>
+      <form class="addMeal" id="fMeal">
+        <input id="mTitre" type="text" required maxlength="60" placeholder="Nom du repas" aria-label="Nom du repas">
+        <input id="mNb" type="number" min="1" max="99" required placeholder="Pers." aria-label="Nombre de personnes" inputmode="numeric">
+        <button class="btn">Créer</button>
+      </form>
+      <div class="pool" id="pool" data-slot=""></div>
+      <p class="hint" id="mHint">Glisse une carte dans une case Midi ou Soir. Tu peux aussi toucher la carte puis la case.</p>
+      <div id="eGrid"></div>
+    </div>
+
+    <div id="eduAv" class="hide">
+      <button class="ghost back" data-back>← Retour</button>
+      <h2 style="font-size:28px;margin-bottom:16px">Aversions des jeunes</h2>
+      <div id="avList" class="avList"></div>
+    </div>
+
+    <div id="eduParams" class="hide">
+      <button class="ghost back" data-back>← Retour</button>
+      <h2 style="font-size:28px;margin-bottom:8px">Changer le code</h2>
+      <p class="lead">Le nouveau code marche sur tous les téléphones. Les autres éducateurs devront le retaper.</p>
+      <form id="fCode">
+        <div class="f"><label for="cNew">Nouveau code <small>(4 à 8 chiffres)</small></label><input id="cNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
+        <div class="f"><label for="cConf">Confirme le code</label><input id="cConf" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
+        <p class="err" id="cErr"></p>
+        <button class="btn" style="width:100%">Enregistrer le code</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:#020a0ccc;display:grid;align-items:end;justify-items:center;z-index:10;backdrop-filter:blur(4px)}
+.panel{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--cyx);border-bottom:0;border-radius:24px 24px 0 0;padding:22px 18px 28px;animation:up .25s}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.panel h2{font-size:24px;margin-bottom:16px}
+.f{margin-bottom:14px}
+.f label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.f small{color:var(--mute);font-weight:400}
+.eur{position:relative}.eur input{padding-right:36px}.eur::after{content:"€";position:absolute;right:14px;top:12px;color:var(--mute)}
+.foot{display:flex;gap:10px;margin-top:18px}.foot>*{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cy);color:#04262e;font-weight:600;padding:12px 18px;border-radius:14px;z-index:20;box-shadow:0 10px 30px #0008}
+</style>
+<div class="sheet hide" id="sSortie">
+  <form class="panel" id="fSortie">
+    <h2>Demande de sortie</h2>
+    <div class="f"><label for="sTitre">Titre</label><input id="sTitre" required maxlength="80" placeholder="Ex. Bowling samedi"></div>
+    <div class="f"><label for="sExpl">Explique ta sortie</label><textarea id="sExpl" required maxlength="800" placeholder="Où, quand, pourquoi…"></textarea></div>
+    <div class="f"><label>Nombre de personnes</label>
+      <div class="row">
+        <select id="sMin" aria-label="Minimum"></select>
+        <select id="sMax" aria-label="Maximum"></select>
+      </div>
+    </div>
+    <div class="f"><label for="sBudget">Budget nécessaire</label><div class="eur"><input id="sBudget" type="number" min="0" step="1" inputmode="numeric" required placeholder="0"></div></div>
+    <div class="f"><label for="sDet">Détails et besoins <small>(transport, matériel, horaires…)</small></label><textarea id="sDet" maxlength="1200" placeholder="Ce dont on a besoin…"></textarea></div>
+    <p class="err" id="sErr"></p>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn">Envoyer la demande</button></div>
+  </form>
+</div>
+<div class="sheet hide" id="sRepas">
+  <form class="panel" id="fRepas">
+    <h2>Idée de repas</h2>
+    <div class="f"><label for="rNom">Nom du repas</label><input id="rNom" required maxlength="80" placeholder="Ex. Tacos maison"></div>
+    <div class="f"><label for="rIng">Ingrédients <small>(un par ligne)</small></label><textarea id="rIng" required style="min-height:160px" placeholder="Tortillas&#10;Poulet&#10;Fromage râpé"></textarea></div>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn">Valider et envoyer</button></div>
+  </form>
+</div>
+<div class="sheet hide" id="sRefus">
+  <form class="panel" id="fRefus">
+    <h2>Pourquoi refuser&nbsp;?</h2>
+    <div class="f"><label for="refTxt">Raison <small>(visible par le jeune)</small></label><textarea id="refTxt" required maxlength="600"></textarea></div>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn" style="background:var(--no);color:#fff">Refuser</button></div>
+  </form>
+</div>
+<div class="sheet hide" id="sPrenom">
+  <form class="panel" id="fPrenom">
+    <h2>C'est qui&nbsp;?</h2>
+    <div class="f"><label for="pNom">Ton prénom</label><input id="pNom" required maxlength="30" autocomplete="off" placeholder="Ex. Léa"></div>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn">Valider</button></div>
+  </form>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+/* ===== Firebase =====
+   Config du projet Firebase. Laisse null pour rester en local. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCjzBqU2GK2FjERaOTJu9c-c5r7T9MOz-Y",
+  authDomain: "foyer-sorties-repas.firebaseapp.com",
+  projectId: "foyer-sorties-repas",
+  storageBucket: "foyer-sorties-repas.firebasestorage.app",
+  messagingSenderId: "997968255681",
+  appId: "1:997968255681:web:228a0e74984d17d59f1240"
+};
+</script>
+<script>
+{
+const DEFAULT_CODE = "2224";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const COLS = ["sorties","repas","menu","aversions","config"];
+const S = {role: ls.get("foyer_role", null), data: {sorties:[], repas:[], menu:[], aversions:[], config:[]}, config: {}, cfgOk: false,
+  open: null, tab: "attente", refusId: null, jtab: "dem", prenom: ls.get("foyer_prenom", ""), sel: null, avDirty: false, pendingCook: null};
+const mine = new Set(ls.get("foyer_mine", []));
+const currentCode = () => String(S.config.code || DEFAULT_CODE);
+
+/* ---------- Stockage : base partagée Claude > Firebase > local ---------- */
+let store = null;
+function localStore(){
+  const subs = {};
+  const read = c => ls.get("foyer_db_"+c, []);
+  const emit = c => (subs[c]||[]).forEach(f => f(read(c)));
+  addEventListener("storage", e => COLS.forEach(c => e.key === "foyer_db_"+c && emit(c)));
+  return {
+    mode: "local",
+    sub(c, f){ (subs[c] ||= []).push(f); f(read(c)); },
+    async set(c, o){ const a = read(c).filter(x => x.id !== o.id); a.push(o); ls.set("foyer_db_"+c, a); emit(c); },
+    async upd(c, id, p){ ls.set("foyer_db_"+c, read(c).map(x => x.id === id ? {...x, ...p} : x)); emit(c); },
+    async del(c, id){ ls.set("foyer_db_"+c, read(c).filter(x => x.id !== id)); emit(c); }
+  };
+}
+function docStore(db, mode, ref){
+  return {
+    mode,
+    sub(c, f, onErr){ db.collection(c).onSnapshot(s => f(s.docs.map(d => ({...d.data(), id: d.id}))), e => { console.warn(c, e); syncChip("Erreur de synchro", false); onErr && onErr(e); }); },
+    set: (c, o) => ref(c, o.id).set(o),
+    upd: (c, id, p) => ref(c, id).update(p),
+    del: (c, id) => ref(c, id).delete()
+  };
+}
+function loadScript(src){ return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+async function pickStore(){
+  if (window.claude?.use) {
+    const db = await Promise.race([window.claude.use("db"), new Promise(r => setTimeout(() => r(null), 10000))]).catch(() => null);
+    if (db) return docStore(db, "partagé", (c, id) => db.doc(c + "/" + id));
+  }
+  if (FIREBASE_CONFIG) {
+    try {
+      const v = "10.12.2";
+      await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+      await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+      firebase.initializeApp(FIREBASE_CONFIG);
+      const fs = firebase.firestore();
+      return docStore(fs, "Firebase", (c, id) => fs.collection(c).doc(id));
+    } catch (e) { console.warn("Firebase indisponible", e); }
+  }
+  return localStore();
+}
+function syncChip(t, on){ const c = $("sync"); c.textContent = t; c.classList.toggle("on", !!on); }
+async function saveConfig(patch){
+  if (!store) throw new Error("pas de connexion");
+  const o = {...S.config, ...patch, id: "app"};
+  await store.set("config", o);
+  S.config = o;
+}
+
+/* ---------- Navigation ---------- */
+function show(){
+  $("vRole").classList.toggle("hide", !!S.role);
+  $("vJeune").classList.toggle("hide", S.role !== "jeune");
+  $("vEdu").classList.toggle("hide", S.role !== "edu");
+  $("out").classList.toggle("hide", !S.role);
+  $("who").textContent = S.role === "jeune" ? "Espace jeune" : S.role === "edu" ? "Espace éducateur" : "Sorties et repas";
+  render();
+}
+function setRole(r){ S.role = r; ls.set("foyer_role", r); S.open = null; S.sel = null; show(); }
+$("rJeune").onclick = () => setRole("jeune");
+$("rEdu").onclick = () => { $("pinForm").classList.remove("hide"); $("pinIn").focus(); };
+$("pinForm").onsubmit = e => {
+  e.preventDefault();
+  if (!S.cfgOk) { $("pinErr").textContent = "Connexion en cours, réessaie dans un instant."; return; }
+  const v = $("pinIn").value.trim();
+  if (v === currentCode()) { ls.set("foyer_edu_code", v); $("pinIn").value = ""; $("pinErr").textContent = ""; $("pinForm").classList.add("hide"); setRole("edu"); }
+  else { $("pinErr").textContent = "Code incorrect."; const f = $("pinForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+};
+$("out").onclick = () => setRole(null);
+function checkEduCode(){
+  // si le code a été changé sur un autre téléphone, on redemande le code
+  if (S.role === "edu" && S.cfgOk && ls.get("foyer_edu_code", DEFAULT_CODE) !== currentCode()) {
+    setRole(null); toast("Le code a changé, retape-le");
+  }
+}
+
+/* ---------- Jeune : demandes ---------- */
+$("jTabs").onclick = e => { const t = e.target.closest("[data-jtab]"); if (!t) return; S.jtab = t.dataset.jtab; if (S.jtab === "gouts") S.avDirty = false; render(); };
+$("plus").onclick = () => {
+  const open = $("plus").getAttribute("aria-expanded") !== "true";
+  $("plus").setAttribute("aria-expanded", open);
+  $("choices").classList.toggle("hide", !open);
+  $("plusHint").textContent = open ? "Que veux-tu proposer ?" : "Appuie sur + pour faire une demande";
+};
+const openSheet = id => { $(id).classList.remove("hide"); $(id).querySelector("input,textarea")?.focus(); };
+const closeSheets = () => document.querySelectorAll(".sheet").forEach(s => s.classList.add("hide"));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheets);
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) closeSheets(); }));
+addEventListener("keydown", e => { if (e.key === "Escape") { closeSheets(); if (S.sel) { S.sel = null; renderMenuEdu(); } } });
+$("cSortie").onclick = () => openSheet("sSortie");
+$("cRepas").onclick = () => openSheet("sRepas");
+
+const opts = Array.from({length: 30}, (_, i) => i + 1);
+$("sMin").innerHTML = opts.map(n => `<option value="${n}">Minimum : ${n}</option>`).join("");
+$("sMax").innerHTML = opts.map(n => `<option value="${n}">Maximum : ${n}</option>`).join("");
+$("sMin").value = "2"; $("sMax").value = "6";
+
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add("hide"), 2600); }
+async function send(col, o, form){
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return false; }
+  try { await store.set(col, o); } catch (e) { console.warn(e); toast("Envoi impossible. Réessaie."); return false; }
+  mine.add(o.id); ls.set("foyer_mine", [...mine]);
+  form.reset(); closeSheets();
+  $("plus").setAttribute("aria-expanded", "false"); $("choices").classList.add("hide");
+  $("plusHint").textContent = "Appuie sur + pour faire une demande";
+  render();
+  toast("Envoyé aux éducateurs ✓");
+  return true;
+}
+$("fSortie").onsubmit = async e => {
+  e.preventDefault();
+  const min = +$("sMin").value, max = +$("sMax").value;
+  if (max < min) { $("sErr").textContent = "Le maximum doit être plus grand que le minimum."; return; }
+  $("sErr").textContent = "";
+  const ok = await send("sorties", {id: uid(), type: "sortie", titre: $("sTitre").value.trim(), expl: $("sExpl").value.trim(), min, max,
+    budget: Math.max(0, +$("sBudget").value || 0), details: $("sDet").value.trim(), statut: "attente", raison: "", note: "", date: Date.now()}, e.target);
+  if (ok) { $("sMin").value = "2"; $("sMax").value = "6"; }
+};
+$("fRepas").onsubmit = e => {
+  e.preventDefault();
+  const ing = $("rIng").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (!ing.length) return;
+  send("repas", {id: uid(), type: "repas", nom: $("rNom").value.trim(), ingredients: ing, statut: "attente", raison: "", note: "", date: Date.now()}, e.target);
+};
+
+/* ---------- Prénom du jeune ---------- */
+function setPrenom(p){ S.prenom = p.trim().slice(0, 30); ls.set("foyer_prenom", S.prenom); }
+$("fPrenom").onsubmit = e => {
+  e.preventDefault();
+  const p = $("pNom").value.trim(); if (!p) return;
+  setPrenom(p); closeSheets(); S.avDirty = false;
+  const id = S.pendingCook; S.pendingCook = null;
+  if (id) toggleCook(id); else render();
+};
+function askPrenom(cookId){ S.pendingCook = cookId || null; $("pNom").value = S.prenom || ""; openSheet("sPrenom"); }
+
+/* ---------- Aversions ---------- */
+const avId = name => "av_" + norm(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const findAv = name => name ? S.data.aversions.find(a => norm(a.prenom) === norm(name)) : null;
+function conflicts(titre){
+  const t = norm(titre);
+  return S.data.aversions.filter(a => (a.items || []).some(i => { const n = norm(i); return n.length >= 3 && t.includes(n); })).map(a => a.prenom);
+}
+$("avTxt").addEventListener("input", () => S.avDirty = true);
+$("avNom").addEventListener("change", () => {
+  const a = findAv($("avNom").value);
+  if (a) { $("avTxt").value = (a.items || []).join("\n"); S.avDirty = false; }
+});
+$("fAv").onsubmit = async e => {
+  e.preventDefault();
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return; }
+  const name = $("avNom").value.trim(); if (!name) return;
+  const items = $("avTxt").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 50);
+  const id = avId(name);
+  try {
+    if (items.length) await store.set("aversions", {id, prenom: name, items, date: Date.now()});
+    else if (S.data.aversions.some(a => a.id === id)) await store.del("aversions", id);
+  } catch (err) { console.warn(err); toast("Enregistrement impossible. Réessaie."); return; }
+  setPrenom(name); S.avDirty = false;
+  toast(items.length ? "Enregistré ✓" : "Liste vidée");
+  render();
+};
+function renderGouts(){
+  if (S.avDirty || $("fAv").contains(document.activeElement)) return;
+  $("avNom").value = S.prenom || "";
+  const a = findAv(S.prenom);
+  $("avTxt").value = a ? (a.items || []).join("\n") : "";
+}
+function renderAvEdu(){
+  const arr = [...S.data.aversions].filter(a => (a.items || []).length).sort((a, b) => norm(a.prenom).localeCompare(norm(b.prenom)));
+  $("avList").innerHTML = arr.length ? arr.map(a => `<article class="avItem"><header><h4>${esc(a.prenom)}</h4><button class="ghost" data-avdel="${esc(a.id)}">Supprimer</button></header>
+    <div class="meta">${(a.items || []).map(i => `<span class="tag">${esc(i)}</span>`).join("")}</div></article>`).join("")
+    : `<div class="empty">Aucun jeune n'a encore indiqué ce qu'il n'aime pas.</div>`;
+}
+let confirmAv = null;
+$("avList").onclick = async e => {
+  const b = e.target.closest("[data-avdel]"); if (!b || !store) return;
+  const id = b.dataset.avdel;
+  if (confirmAv !== id) { confirmAv = id; b.textContent = "Confirmer ?"; setTimeout(() => { if (confirmAv === id) { confirmAv = null; b.textContent = "Supprimer"; } }, 3000); return; }
+  confirmAv = null; await store.del("aversions", id).catch(console.warn); toast("Supprimé");
+};
+
+/* ---------- Menu de la semaine ---------- */
+const DAYS = ["Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche","Lundi","Mardi","Mercredi"];
+const MOMENTS = [["midi","Midi"],["soir","Soir"]];
+function startDate(){
+  const v = S.config.menuDebut; if (!v) return null;
+  const [y, m, d] = v.split("-").map(Number); if (!y) return null;
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() - ((dt.getDay() - 2 + 7) % 7)); // ramène au mardi
+  return dt;
+}
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function dayCell(i){
+  const d0 = startDate(); let sub = "";
+  if (d0) { const x = new Date(d0); x.setDate(x.getDate() + i); sub = x.toLocaleDateString("fr-FR", {day: "numeric", month: "short"}); }
+  return `<div class="mday">${DAYS[i]}${sub ? `<small>${sub}</small>` : ""}</div>`;
+}
+function gridHTML(slotFn){
+  let h = `<div class="mgrid"><div></div>${MOMENTS.map(([, l]) => `<div class="mh">${l}</div>`).join("")}`;
+  DAYS.forEach((_, i) => {
+    if (i === 7) h += `<div class="msep">Semaine suivante</div>`;
+    h += dayCell(i) + MOMENTS.map(([k]) => slotFn(`${i}-${k}`)).join("");
+  });
+  return h + `</div>`;
+}
+const mealAt = slot => S.data.menu.find(m => m.slot === slot);
+const cooksTxt = m => (m.cuisiniers || []).length ? `<span>🍳 ${m.cuisiniers.map(esc).join(", ")}</span>` : "";
+function mcard(m){
+  const w = conflicts(m.titre);
+  return `<div class="mcard${S.sel === m.id ? " sel" : ""}" data-mid="${esc(m.id)}"><b>${esc(m.titre)}</b><span>👥 ${esc(m.nb)} pers.</span>${cooksTxt(m)}${w.length ? `<span class="warnTxt">⚠ N'aime pas : ${w.map(esc).join(", ")}</span>` : ""}
+    <button class="x" data-x="${esc(m.id)}" aria-label="${m.slot ? "Retirer de la case" : "Supprimer le repas"}">×</button></div>`;
+}
+function renderMenuEdu(){
+  if (drag?.on) return; // pas de rendu pendant un glisser
+  if (S.open !== "menu") return;
+  const d0 = startDate();
+  if (document.activeElement !== $("mDebut")) $("mDebut").value = d0 ? isoDate(d0) : "";
+  $("pool").innerHTML = S.data.menu.filter(m => !m.slot).sort((a, b) => (a.date||0) - (b.date||0)).map(mcard).join("");
+  $("eGrid").innerHTML = gridHTML(slot => { const m = mealAt(slot); return `<div class="slot" data-slot="${slot}">${m ? mcard(m) : ""}</div>`; });
+  const sel = S.data.menu.find(m => m.id === S.sel);
+  if (S.sel && !sel) S.sel = null;
+  $("eduMenu").classList.toggle("picking", !!sel);
+  $("mHint").classList.toggle("on", !!sel);
+  $("mHint").textContent = sel ? `Touche une case pour y placer « ${sel.titre} » (ou la zone du haut pour la retirer).` : "Glisse une carte dans une case Midi ou Soir. Tu peux aussi toucher la carte puis la case.";
+}
+async function placeMeal(id, slot){
+  slot = slot || null; S.sel = null;
+  const m = S.data.menu.find(x => x.id === id); if (!m || !store) { renderMenuEdu(); return; }
+  const from = m.slot || null;
+  if (from === slot) { renderMenuEdu(); return; }
+  const occ = slot ? S.data.menu.find(x => x.slot === slot && x.id !== id) : null;
+  const ops = [store.upd("menu", id, {slot})];
+  if (occ) ops.push(store.upd("menu", occ.id, {slot: from}));
+  m.slot = slot; if (occ) occ.slot = from; // affichage immédiat
+  render();
+  await Promise.all(ops).catch(e => { console.warn(e); toast("Erreur, réessaie"); });
+}
+$("fMeal").onsubmit = async e => {
+  e.preventDefault();
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return; }
+  const titre = $("mTitre").value.trim(), nb = Math.max(1, Math.min(99, parseInt($("mNb").value, 10) || 0));
+  if (!titre || !nb) return;
+  try { await store.set("menu", {id: uid(), titre, nb, slot: null, cuisiniers: [], date: Date.now()}); }
+  catch (err) { console.warn(err); toast("Création impossible. Réessaie."); return; }
+  $("mTitre").value = ""; $("mTitre").focus();
+};
+$("mDebut").addEventListener("change", () => saveConfig({menuDebut: $("mDebut").value || ""}).then(render).catch(e => { console.warn(e); toast("Erreur, réessaie"); }));
+let confirmReset = false;
+$("mReset").onclick = async () => {
+  const b = $("mReset");
+  if (!confirmReset) { confirmReset = true; b.textContent = "Vider les cases ?"; setTimeout(() => { confirmReset = false; b.textContent = "Nouvelle semaine"; }, 3000); return; }
+  confirmReset = false; b.textContent = "Nouvelle semaine";
+  if (!store) return;
+  const placed = S.data.menu.filter(m => m.slot || (m.cuisiniers || []).length);
+  try {
+    await Promise.all(placed.map(m => store.upd("menu", m.id, {slot: null, cuisiniers: []})));
+    const d0 = startDate(); if (d0) { d0.setDate(d0.getDate() + 7); await saveConfig({menuDebut: isoDate(d0)}); }
+    toast("Cases vidées, les repas restent disponibles");
+  } catch (e) { console.warn(e); toast("Erreur, réessaie"); }
+};
+
+/* Glisser-déposer (souris et doigt) + toucher-puis-placer */
+let drag = null, lastDrag = 0, confirmMeal = null;
+$("eduMenu").addEventListener("pointerdown", e => {
+  const c = e.target.closest(".mcard[data-mid]");
+  if (!c || e.target.closest("button") || e.button > 0) return;
+  drag = {id: c.dataset.mid, el: c, x: e.clientX, y: e.clientY, on: false, ghost: null, over: null};
+});
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    drag.on = true;
+    const r = drag.el.getBoundingClientRect();
+    drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
+    const g = drag.el.cloneNode(true); g.classList.remove("sel"); g.classList.add("ghost"); g.style.width = r.width + "px";
+    document.body.appendChild(g); drag.ghost = g; drag.el.classList.add("dragging");
+  }
+  e.preventDefault();
+  drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px) rotate(2deg)`;
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest("#eduMenu [data-slot]") || null;
+  if (t !== drag.over) { drag.over?.classList.remove("over"); t?.classList.add("over"); drag.over = t; }
+  const edge = 70;
+  if (e.clientY < edge) scrollBy(0, -14); else if (e.clientY > innerHeight - edge) scrollBy(0, 14);
+}, {passive: false});
+function endDrag(e){
+  if (!drag) return;
+  const d = drag; drag = null;
+  d.ghost?.remove(); d.el.classList.remove("dragging"); d.over?.classList.remove("over");
+  if (d.on) {
+    lastDrag = Date.now();
+    if (d.over && e.type === "pointerup") placeMeal(d.id, d.over.dataset.slot);
+    else renderMenuEdu();
+  } else if (e.type === "pointerup") {
+    const inSlot = d.el.closest("[data-slot]")?.dataset.slot;
+    if (S.sel && S.sel !== d.id && inSlot) placeMeal(S.sel, inSlot);
+    else { S.sel = S.sel === d.id ? null : d.id; renderMenuEdu(); }
+  }
+}
+addEventListener("pointerup", endDrag);
+addEventListener("pointercancel", endDrag);
+$("eduMenu").addEventListener("click", async e => {
+  if (Date.now() - lastDrag < 400) return;
+  const x = e.target.closest("[data-x]");
+  if (x) {
+    const m = S.data.menu.find(v => v.id === x.dataset.x); if (!m || !store) return;
+    if (m.slot) { placeMeal(m.id, null); return; }
+    if (confirmMeal !== m.id) { confirmMeal = m.id; x.textContent = "Suppr. ?"; setTimeout(() => { if (confirmMeal === m.id) { confirmMeal = null; x.textContent = "×"; } }, 3000); return; }
+    confirmMeal = null; if (S.sel === m.id) S.sel = null;
+    await store.del("menu", m.id).catch(console.warn); toast("Repas supprimé"); return;
+  }
+  if (e.target.closest(".mcard")) return;
+  const s = e.target.closest("[data-slot]");
+  if (s && S.sel) placeMeal(S.sel, s.dataset.slot);
+});
+
+/* Côté jeune : menu + se positionner */
+function renderMenuJeune(){
+  $("jMe").innerHTML = S.prenom ? `Tu es <b>${esc(S.prenom)}</b><button class="link" data-prenom>changer</button>` : `Indique ton prénom pour pouvoir cuisiner<button class="link" data-prenom>ajouter</button>`;
+  const me = norm(S.prenom);
+  $("jGrid").innerHTML = gridHTML(slot => {
+    const m = mealAt(slot);
+    if (!m) return `<div class="slot vide">—</div>`;
+    const on = !!me && (m.cuisiniers || []).some(n => norm(n) === me);
+    return `<div class="slot"><div class="jmeal"><b>${esc(m.titre)}</b><span class="nb">👥 ${esc(m.nb)} personnes</span>${cooksTxt(m)}
+      <button class="cook${on ? " on" : ""}" data-cook="${esc(m.id)}" aria-pressed="${on}">${on ? "✓ Je cuisine" : "Je cuisine"}</button></div></div>`;
+  });
+}
+async function toggleCook(id){
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return; }
+  if (!S.prenom) { askPrenom(id); return; }
+  const m = S.data.menu.find(x => x.id === id); if (!m) return;
+  const me = norm(S.prenom), list = m.cuisiniers || [];
+  const has = list.some(n => norm(n) === me);
+  const nl = has ? list.filter(n => norm(n) !== me) : [...list, S.prenom];
+  m.cuisiniers = nl; render();
+  try { await store.upd("menu", id, {cuisiniers: nl}); toast(has ? "Tu ne cuisines plus ce repas" : "Tu cuisines ce repas ✓"); }
+  catch (e) { console.warn(e); toast("Erreur, réessaie"); }
+}
+$("jMenu").onclick = e => {
+  if (e.target.closest("[data-prenom]")) { askPrenom(); return; }
+  const b = e.target.closest("[data-cook]"); if (b) toggleCook(b.dataset.cook);
+};
+
+/* ---------- Code éducateur ---------- */
+$("fCode").onsubmit = async e => {
+  e.preventDefault();
+  const a = $("cNew").value.trim(), b = $("cConf").value.trim();
+  if (!/^\d{4,8}$/.test(a)) { $("cErr").textContent = "Le code doit faire 4 à 8 chiffres."; return; }
+  if (a !== b) { $("cErr").textContent = "Les deux codes ne sont pas pareils."; return; }
+  $("cErr").textContent = "";
+  const old = ls.get("foyer_edu_code", DEFAULT_CODE);
+  ls.set("foyer_edu_code", a); // avant l'envoi, pour ne pas se déconnecter soi-même
+  try { await saveConfig({code: a}); }
+  catch (err) { console.warn(err); ls.set("foyer_edu_code", old); $("cErr").textContent = "Enregistrement impossible. Vérifie la connexion."; return; }
+  e.target.reset(); toast("Nouveau code enregistré ✓");
+  S.open = null; render();
+};
+
+/* ---------- Rendu ---------- */
+const STAT = {attente: "En attente", accepte: "Acceptée", refuse: "Refusée"};
+const when = t => new Date(t).toLocaleString("fr-FR", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+function itemHTML(x, edu){
+  const title = x.type === "sortie" ? x.titre : x.nom;
+  let body = "";
+  if (x.type === "sortie") {
+    body = `<div class="meta"><span class="tag">${esc(x.min)} à ${esc(x.max)} personnes</span><span class="tag">Budget ${esc(x.budget)} €</span></div>
+      <p>${esc(x.expl)}</p>${x.details ? `<div class="lbl">Détails et besoins</div><p>${esc(x.details)}</p>` : ""}`;
+  } else {
+    body = `<div class="lbl">Ingrédients (${(x.ingredients||[]).length})</div><ul>${(x.ingredients||[]).map(i => `<li>${esc(i)}</li>`).join("")}</ul>`;
+  }
+  const why = x.statut === "refuse" && x.raison ? `<div class="why"><b>Raison du refus :</b> ${esc(x.raison)}</div>` : "";
+  const note = x.note && !edu ? `<div class="noteBox"><b>Note des éducateurs :</b> ${esc(x.note)}</div>` : "";
+  const acts = edu ? `
+    <div class="f" style="margin-top:12px"><label for="n_${esc(x.id)}">Note de l'équipe</label><textarea id="n_${esc(x.id)}" data-note="${esc(x.id)}" placeholder="Remarque, date proposée…" style="min-height:70px">${esc(x.note)}</textarea></div>
+    <div class="acts">
+      ${x.statut !== "accepte" ? `<button class="ok" data-act="accepte" data-id="${esc(x.id)}">Accepter</button>` : ""}
+      ${x.statut !== "refuse" ? `<button class="no" data-act="refuse" data-id="${esc(x.id)}">Refuser</button>` : ""}
+      ${x.statut !== "attente" ? `<button class="ghost" data-act="attente" data-id="${esc(x.id)}">Remettre en attente</button>` : ""}
+      <button class="ghost" data-act="del" data-id="${esc(x.id)}" aria-label="Supprimer">Supprimer</button>
+    </div>` : "";
+  return `<article class="item"><div class="meta" style="margin-top:0"><span class="tag st ${esc(x.statut)}">${STAT[x.statut] || ""}</span>${edu ? "" : `<span class="tag">${x.type === "sortie" ? "Sortie" : "Repas"}</span>`}<span class="when">${when(x.date)}</span></div>
+    <h4>${esc(title)}</h4>${body}${why}${note}${acts}</article>`;
+}
+function render(){
+  if (S.role === "jeune") {
+    document.querySelectorAll("#jTabs [data-jtab]").forEach(t => t.setAttribute("aria-selected", t.dataset.jtab === S.jtab));
+    $("jDem").classList.toggle("hide", S.jtab !== "dem");
+    $("jMenu").classList.toggle("hide", S.jtab !== "menu");
+    $("jGouts").classList.toggle("hide", S.jtab !== "gouts");
+    const m = [...S.data.sorties, ...S.data.repas].filter(x => mine.has(x.id)).sort((a, b) => b.date - a.date);
+    $("mine").innerHTML = m.length ? m.map(x => itemHTML(x, false)).join("") : `<div class="empty">Tes demandes apparaîtront ici avec la réponse des éducateurs.</div>`;
+    if (S.jtab === "menu") renderMenuJeune();
+    if (S.jtab === "gouts") renderGouts();
+  }
+  if (S.role === "edu") {
+    for (const [c, b, s] of [["sorties", "bS", "sumS"], ["repas", "bR", "sumR"]]) {
+      const n = S.data[c].filter(x => x.statut === "attente").length;
+      $(b).textContent = n; $(b).dataset.n = n;
+      $(s).textContent = n ? `${n} en attente · ${S.data[c].length} au total` : `${S.data[c].length} au total, rien en attente`;
+    }
+    const placed = S.data.menu.filter(m => m.slot).length;
+    $("sumM").textContent = `${placed} repas placé${placed > 1 ? "s" : ""} sur 18 cases`;
+    const nA = S.data.aversions.filter(a => (a.items || []).length).length;
+    $("sumA").textContent = nA ? `${nA} jeune${nA > 1 ? "s" : ""} ${nA > 1 ? "ont" : "a"} indiqué leurs goûts` : "Aucune pour le moment";
+    const view = !S.open ? "home" : (S.open === "sorties" || S.open === "repas") ? "list" : S.open;
+    $("eduHome").classList.toggle("hide", view !== "home");
+    $("eduList").classList.toggle("hide", view !== "list");
+    $("eduMenu").classList.toggle("hide", view !== "menu");
+    $("eduAv").classList.toggle("hide", view !== "av");
+    $("eduParams").classList.toggle("hide", view !== "params");
+    if (view === "list") renderList();
+    if (view === "menu") renderMenuEdu();
+    if (view === "av") renderAvEdu();
+  }
+}
+function renderList(){
+  const arr = S.data[S.open];
+  $("listTitle").textContent = S.open === "sorties" ? "Demandes de sortie" : "Idées de repas";
+  $("tabs").innerHTML = Object.entries(STAT).map(([k, v]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${v} (${arr.filter(x => x.statut === k).length})</button>`).join("");
+  const f = arr.filter(x => x.statut === S.tab).sort((a, b) => S.tab === "attente" ? a.date - b.date : b.date - a.date);
+  const focused = document.activeElement?.dataset?.note;
+  if (focused && f.some(x => x.id === focused)) return; // ne pas effacer une note en cours d'écriture
+  $("list").innerHTML = f.length ? f.map(x => itemHTML(x, true)).join("") : `<div class="empty">Rien ici pour le moment.</div>`;
+}
+document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { S.open = b.dataset.open; S.tab = "attente"; S.sel = null; render(); scrollTo(0, 0); });
+document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { S.open = null; S.sel = null; $("fCode").reset(); $("cErr").textContent = ""; render(); });
+$("tabs").onclick = e => { const t = e.target.closest("[data-tab]"); if (t) { S.tab = t.dataset.tab; renderList(); } };
+let confirmDel = null;
+$("list").onclick = async e => {
+  const b = e.target.closest("[data-act]"); if (!b || !store) return;
+  const id = b.dataset.id, a = b.dataset.act;
+  if (a === "refuse") { S.refusId = id; $("refTxt").value = ""; openSheet("sRefus"); return; }
+  if (a === "del") {
+    if (confirmDel !== id) { confirmDel = id; b.textContent = "Confirmer ?"; setTimeout(() => { if (confirmDel === id) { confirmDel = null; b.textContent = "Supprimer"; } }, 3000); return; }
+    confirmDel = null; await store.del(S.open, id).catch(console.warn); toast("Supprimé"); return;
+  }
+  await store.upd(S.open, id, {statut: a, raison: ""}).catch(console.warn);
+  toast(a === "accepte" ? "Demande acceptée ✓" : "Remise en attente");
+};
+$("list").addEventListener("change", e => {
+  const id = e.target.dataset.note; if (!id || !store) return;
+  store.upd(S.open, id, {note: e.target.value.trim()}).then(() => toast("Note enregistrée")).catch(console.warn);
+});
+$("fRefus").onsubmit = async e => {
+  e.preventDefault();
+  const r = $("refTxt").value.trim(); if (!r || !S.refusId) return;
+  await store.upd(S.open, S.refusId, {statut: "refuse", raison: r}).catch(console.warn);
+  S.refusId = null; closeSheets(); toast("Demande refusée");
+};
+
+/* ---------- Démarrage ---------- */
+show();
+pickStore().then(s => {
+  store = s;
+  syncChip(s.mode === "local" ? "Local seulement" : s.mode === "Firebase" ? "Firebase ✓" : "Synchronisé ✓", s.mode !== "local");
+  COLS.forEach(c => s.sub(c, rows => {
+    if (c === "sorties" || c === "repas") S.data[c] = rows.map(r => ({...r, raison: r.raison ?? ""}));
+    else S.data[c] = rows;
+    if (c === "config") { S.config = rows.find(r => r.id === "app") || {}; S.cfgOk = true; checkEduCode(); }
+    render();
+  }, c === "config" ? () => { S.cfgOk = true; } : undefined));
+});
+}
+</script>
+</body>
+</html>
