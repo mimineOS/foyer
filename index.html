@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foyer – sorties et repas</title>
+<meta name="claude:search" content="Application de foyer en français : demandes de sortie, idées de repas, menu de la semaine, aversions des jeunes, ticket de caisse partagé et page administrateur cachée. Interface sombre aux tons cyan avec menus déroulants, pensée pour le téléphone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#051216;--bg2:#0a1e24;--card:#0d262d;--card2:#10303a;--line:#1a4550;--ink:#e6fbff;--mute:#8fb8c2;--cy:#67e8f9;--cyd:#0e7490;--cyx:#155e75;--ok:#4ade80;--no:#fb7185;--warn:#fbbf24;--paper:#effcff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 50% at 50% 0%,#0d3440 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Sora,Inter,sans-serif;line-height:1.15;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- base ---- */
+.wrap{max-width:580px;margin:0 auto;padding:16px 16px 48px;min-height:100%}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px;position:sticky;top:0;z-index:5;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent)}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cy),var(--cyd));display:grid;place-items:center;color:#032a33;font:700 21px Sora;box-shadow:0 6px 20px #0e749055}
+.top h1{font-size:21px;flex:1}
+.top small{display:block;font:500 13px Inter;color:var(--mute)}
+.chip{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.chip.on{color:var(--cy);border-color:var(--cyx)}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--mute)}
+.ghost:hover{color:var(--ink);border-color:var(--cyd)}
+input,textarea,select{width:100%;min-height:48px;padding:12px 14px;font-size:16px;background:#061519;border:1px solid var(--line);border-radius:12px}
+input:focus,textarea:focus,select:focus{border-color:var(--cy);outline:none}
+select{appearance:none;-webkit-appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2367e8f9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+select option{background:#0a1e24}
+textarea{min-height:96px;resize:vertical}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;background:var(--cy);color:#04262e;font-weight:700}
+.btn:hover{background:#a5f3fc}
+.btn.wide{width:100%}
+.err{color:var(--no);font-size:14px;margin:8px 0 0;min-height:1em}
+.lead{color:var(--mute);font-size:14px;margin:0 0 14px}
+.f{margin-bottom:14px}
+.f label,.lab{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.f small{color:var(--mute);font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ico{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--cyx)}
+.ico svg{width:24px;height:24px;stroke:var(--cy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty{color:var(--mute);text-align:center;padding:24px 10px;border:1px dashed var(--line);border-radius:16px;font-size:14px}
+
+/* ---- menus déroulants (accordéons) ---- */
+.acc{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:12px;transition:border-color .2s}
+.acc[open]{border-color:var(--cyd);background:linear-gradient(180deg,var(--card2),var(--card) 120px)}
+.acc>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer;min-height:72px;border-radius:20px;user-select:none}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary:hover{background:#ffffff05}
+.acc>summary .tt{flex:1}
+.acc>summary b{display:block;font:600 17px Sora}
+.acc>summary .sub{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.chev{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);transition:transform .25s}
+.chev svg{width:14px;height:14px;stroke:var(--cy);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.acc[open]>summary .chev{transform:rotate(180deg);border-color:var(--cyd)}
+.acc .body{padding:4px 16px 18px;animation:drop .22s}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.badge{min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--no);color:#fff;font:700 14px/28px Inter;text-align:center}
+.badge[data-n="0"]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">F</div>
+    <h1>Foyer<small id="who">Sorties et repas</small></h1>
+    <span class="chip" id="sync">Connexion…</span>
+    <button class="ghost hide" id="out">Changer</button>
+  </header>
+
+<!-- ============ Choix du rôle ============ -->
+<style>
+.hero{padding:18px 0 6px}
+.hero h2{font-size:clamp(32px,8vw,44px)}
+.hero p{color:var(--mute);margin:10px 0 24px;max-width:36ch}
+.roles{display:grid;gap:12px}
+.role{display:flex;align-items:center;gap:16px;text-align:left;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line);transition:border-color .2s,transform .2s}
+.role:hover{border-color:var(--cyd);transform:translateY(-2px)}
+.role b{font:600 19px Sora;display:block}
+.role span{color:var(--mute);font-size:14px}
+.role.ticket{background:linear-gradient(135deg,#123c45,#0b2329);border-color:var(--cyx);margin-top:6px}
+.role.ticket .ico{background:var(--paper)}
+.role.ticket .ico svg{stroke:#0b3a44}
+.pin{margin-top:16px;padding:18px;border-radius:20px;background:var(--bg2);border:1px solid var(--cyx)}
+.pin label{font-weight:600;display:block;margin-bottom:10px}
+</style>
+  <section id="vRole">
+    <div class="hero">
+      <h2>Qui es-tu&nbsp;?</h2>
+      <p>Choisis ton espace. Pas besoin de donner ton prénom pour les demandes.</p>
+    </div>
+    <div class="roles">
+      <button class="role" id="rJeune">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+        <span><b>Je suis un jeune</b><span>Demandes, menu de la semaine, mes goûts</span></span>
+      </button>
+      <button class="role" id="rEdu">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <span><b>Je suis éducateur</b><span>Valider les demandes, faire le menu</span></span>
+      </button>
+      <form class="pin hide" id="pinForm">
+        <label for="pinIn">Code éducateur</label>
+        <div class="row">
+          <input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" maxlength="8">
+          <button class="btn" type="submit">Entrer</button>
+        </div>
+        <p class="err" id="pinErr"></p>
+      </form>
+      <button class="role ticket" id="rTicket">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>
+        <span><b>Ticket de caisse</b><span>La liste des courses à acheter</span></span>
+      </button>
+    </div>
+  </section>
+
+<!-- ============ Jeune ============ -->
+<style>
+.stage{display:grid;place-items:center;text-align:center;padding:10px 0 20px}
+.plus{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a5f3fc,var(--cy) 40%,var(--cyd));color:#04262e;font:300 68px/1 Sora;box-shadow:0 0 0 10px #67e8f914,0 0 0 22px #67e8f90a,0 18px 50px #0e749066;transition:transform .2s}
+.plus:hover{transform:scale(1.05)}
+.plus[aria-expanded=true]{transform:rotate(45deg)}
+.stage p{color:var(--mute);margin:24px 0 0;font-size:14px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
+.choice{padding:16px 12px;border-radius:18px;background:var(--card);border:1px solid var(--cyx);text-align:center;font-weight:600;animation:drop .2s}
+.choice .ico{margin:0 auto 8px}
+.choice:hover{border-color:var(--cy)}
+.me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.me b{color:var(--ink)}
+.link{color:var(--cy);text-decoration:underline;min-height:32px;padding:0 4px}
+</style>
+  <section id="vJeune" class="hide">
+    <div class="stage">
+      <div>
+        <button class="plus" id="plus" aria-expanded="false" aria-label="Nouvelle demande">+</button>
+        <p id="plusHint">Appuie sur + pour faire une demande</p>
+      </div>
+    </div>
+    <div class="choices hide" id="choices">
+      <button class="choice" id="cSortie"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Demande de sortie</button>
+      <button class="choice" id="cRepas"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 6 0 8v10"/></svg></span>Idée de repas</button>
+    </div>
+
+    <details class="acc" id="accMine" open>
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span><span class="tt"><b>Mes envois</b><span class="sub" id="sumMine">—</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body"><div id="mine"></div></div>
+    </details>
+    <details class="acc" id="accJMenu">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span class="tt"><b>Menu de la semaine</b><span class="sub" id="sumJMenu">Qui cuisine quoi</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body" id="jMenu">
+        <div class="me" id="jMe"></div>
+        <p class="lead">Appuie sur « Je cuisine » pour aider à préparer un repas. Le nombre indique combien de personnes mangent.</p>
+        <div id="jGrid"></div>
+      </div>
+    </details>
+    <details class="acc" id="accGouts">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span><span class="tt"><b>Mes goûts</b><span class="sub">Ce que je n'aime pas manger</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <p class="lead">Écris ton prénom et ce que tu n'aimes pas. Les éducateurs le verront quand ils font le menu.</p>
+        <form id="fAv">
+          <div class="f"><label for="avNom">Ton prénom</label><input id="avNom" required maxlength="30" autocomplete="off" placeholder="Ex. Léa"></div>
+          <div class="f"><label for="avTxt">Aliments ou repas que tu n'aimes pas <small>(un par ligne)</small></label><textarea id="avTxt" style="min-height:150px" placeholder="Champignons&#10;Poisson&#10;Choux de Bruxelles"></textarea></div>
+          <button class="btn wide">Enregistrer</button>
+        </form>
+      </div>
+    </details>
+  </section>
+
+<!-- ============ Demandes (cartes) ============ -->
+<style>
+.toolbar{display:flex;gap:8px;margin:0 0 12px}
+.toolbar select{min-height:44px;font-size:15px}
+.item{padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);margin-bottom:10px}
+.item h4{font:600 17px Sora;margin:0 0 6px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.tag{font-size:13px;padding:3px 10px;border-radius:99px;background:#061519;border:1px solid var(--line);color:var(--mute)}
+.tag.who{color:var(--cy);border-color:var(--cyx)}
+.st{font-weight:600}.st.attente{color:var(--warn);border-color:#fbbf2455}.st.accepte{color:var(--ok);border-color:#4ade8055}.st.refuse{color:var(--no);border-color:#fb718555}
+.item p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .lbl{font-size:13px;color:var(--mute);margin-top:10px}
+.item ul{margin:6px 0;padding-left:20px}
+.why{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fb718514;border:1px solid #fb718540}
+.noteBox{margin-top:10px;padding:10px 12px;border-radius:12px;background:#67e8f910;border:1px solid var(--cyx)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts button{flex:1 1 110px;min-height:44px;border-radius:12px;font-weight:600}
+.ok{background:#4ade8022;color:var(--ok);border:1px solid #4ade8055}
+.no{background:#fb718522;color:var(--no);border:1px solid #fb718555}
+.when{font-size:12px;color:var(--mute)}
+</style>
+
+<!-- ============ Éducateur ============ -->
+  <section id="vEdu" class="hide">
+    <details class="acc" id="accS">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="tt"><b>Demandes de sortie</b><span class="sub" id="sumS">—</span></span><i class="badge" id="bS" data-n="0"></i><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <div class="toolbar"><select data-filter="sorties" id="flt_sorties" aria-label="Filtrer les sorties"></select></div>
+        <div id="list_sorties"></div>
+      </div>
+    </details>
+    <details class="acc" id="accR">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 2-2 6 0 8v10"/></svg></span><span class="tt"><b>Idées de repas</b><span class="sub" id="sumR">—</span></span><i class="badge" id="bR" data-n="0"></i><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <div class="toolbar"><select data-filter="repas" id="flt_repas" aria-label="Filtrer les idées de repas"></select></div>
+        <div id="list_repas"></div>
+      </div>
+    </details>
+
+<style>
+.mtools{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:4px 0 12px}
+.mtools .f{flex:1 1 160px;margin:0}
+.addMeal{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.addMeal input[type=text]{flex:3 1 170px}
+.addMeal input[type=number]{flex:1 1 80px}
+.addMeal .btn{flex:1 1 100px}
+.sec{font:600 14px Sora;color:var(--mute);margin:6px 0 10px}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;min-height:70px;padding:10px;border:1px dashed var(--line);border-radius:16px;margin-bottom:6px;align-content:start}
+.pool:empty::before{content:"Crée un repas ci-dessus, puis glisse-le dans une case.";color:var(--mute);font-size:13px;grid-column:1/-1;align-self:center;text-align:center}
+.hint{font-size:13px;color:var(--mute);margin:0 0 12px;min-height:1.2em}
+.hint.on{color:var(--cy)}
+.mgrid{display:grid;grid-template-columns:74px 1fr 1fr;gap:6px}
+.mh{font:600 13px Sora;color:var(--mute);text-align:center;padding:2px 0}
+.mday{font:600 14px/1.2 Sora;display:flex;flex-direction:column;justify-content:center;padding:4px 2px}
+.mday small{font:500 11px Inter;color:var(--mute);margin-top:2px}
+.msep{grid-column:1/-1;font:600 12px Inter;color:var(--cy);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.slot{min-height:66px;border:1px dashed var(--line);border-radius:12px;padding:4px;display:grid;align-content:start;transition:border-color .15s,background .15s}
+.slot.over,.pool.over{border-color:var(--cy);background:#67e8f914}
+.picking .slot,.picking .pool{border-color:var(--cyd)}
+.slot.vide{place-items:center;align-content:center;color:var(--line);font-size:13px}
+.mcard{position:relative;padding:8px 28px 8px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--cyx);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:13px}
+.mcard b{display:block;font:600 14px/1.2 Sora;overflow-wrap:anywhere}
+.mcard span{display:block;color:var(--mute);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.mcard .warnTxt{color:var(--warn)}
+.mcard.sel{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy)}
+.mcard.dragging{opacity:.3}
+.mcard.ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;box-shadow:0 14px 30px #000a;border-color:var(--cy)}
+.mcard .x{position:absolute;top:2px;right:2px;min-width:28px;height:28px;padding:0 4px;border-radius:8px;color:var(--mute);font-size:15px}
+.mcard .x:hover{color:var(--no)}
+.jmeal{padding:8px;border-radius:10px;background:var(--card2);border:1px solid var(--cyx);font-size:13px}
+.jmeal b{display:block;font:600 14px/1.2 Sora;overflow-wrap:anywhere}
+.jmeal span{display:block;color:var(--mute);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.jmeal .nb{color:var(--ink);font-weight:600}
+.cook{margin-top:6px;width:100%;min-height:38px;border-radius:9px;border:1px solid var(--cyd);color:var(--cy);font-weight:600;font-size:13px}
+.cook.on{background:var(--cy);color:#04262e;border-color:var(--cy)}
+.avList{display:grid;gap:10px}
+.avItem{padding:14px 16px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.avItem header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.avItem h4{font:600 17px Sora;margin:0;flex:1}
+.avItem .meta{margin:0}
+.avItem .ghost{min-height:36px;font-size:13px}
+</style>
+    <details class="acc" id="accMenu">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span class="tt"><b>Menu de la semaine</b><span class="sub" id="sumM">—</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body" id="eduMenu">
+        <div class="mtools">
+          <div class="f"><label for="mDebut">Mardi de début <small>(optionnel)</small></label><input id="mDebut" type="date"></div>
+          <button class="ghost" id="mReset">Nouvelle semaine</button>
+        </div>
+        <h3 class="sec">Repas à placer</h3>
+        <form class="addMeal" id="fMeal">
+          <input id="mTitre" type="text" required maxlength="60" placeholder="Nom du repas" aria-label="Nom du repas">
+          <input id="mNb" type="number" min="1" max="99" required placeholder="Pers." aria-label="Nombre de personnes" inputmode="numeric">
+          <button class="btn">Créer</button>
+        </form>
+        <div class="pool" id="pool" data-slot=""></div>
+        <p class="hint" id="mHint"></p>
+        <div id="eGrid"></div>
+      </div>
+    </details>
+    <details class="acc" id="accAv">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span><span class="tt"><b>Aversions des jeunes</b><span class="sub" id="sumA">—</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body"><div id="avList" class="avList"></div></div>
+    </details>
+    <details class="acc" id="accCode">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></span><span class="tt"><b>Changer le code</b><span class="sub">Code de l'espace éducateur</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <p class="lead">Le nouveau code marche sur tous les téléphones. Les autres éducateurs devront le retaper.</p>
+        <form id="fCode">
+          <div class="f"><label for="cNew">Nouveau code <small>(4 à 8 chiffres)</small></label><input id="cNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
+          <div class="f"><label for="cConf">Confirme le code</label><input id="cConf" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
+          <p class="err" id="cErr"></p>
+          <button class="btn wide">Enregistrer le code</button>
+        </form>
+      </div>
+    </details>
+  </section>
+
+<!-- ============ Administrateur (caché) ============ -->
+<style>
+.adminBar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;margin-bottom:14px;background:repeating-linear-gradient(135deg,#fbbf2412 0 10px,transparent 10px 20px),var(--bg2);border:1px solid #fbbf2455;color:var(--warn);font-weight:600;font-size:14px}
+.dev{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);margin-bottom:8px}
+.dev input{min-height:44px}
+.dev .info{grid-column:1/-1;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.dev .count{font:700 15px Sora;color:var(--cy);text-align:center;min-width:52px;padding:6px 8px;border-radius:10px;border:1px solid var(--cyx)}
+.dev .count small{display:block;font:500 10px Inter;color:var(--mute)}
+.dev.mine{border-color:var(--cyd)}
+.mini{padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);margin-bottom:8px}
+.mini h4{font:600 15px Sora;margin:4px 0 0;overflow-wrap:anywhere}
+.mini p{margin:4px 0 0;font-size:14px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+  <section id="vAdmin" class="hide">
+    <div class="adminBar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Page administrateur cachée</div>
+    <details class="acc" id="accDev" open>
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></span><span class="tt"><b>Appareils</b><span class="sub" id="sumDev">—</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <p class="lead">Donne un nom à chaque téléphone (ex. « Tél. de Léa »). Le nom s'enregistre quand tu quittes la case.</p>
+        <div id="devList"></div>
+      </div>
+    </details>
+    <details class="acc" id="accWho" open>
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span class="tt"><b>Qui a envoyé quoi</b><span class="sub" id="sumWho">—</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <div class="toolbar">
+          <select id="wDev" aria-label="Filtrer par appareil"></select>
+          <select id="wType" aria-label="Filtrer par type">
+            <option value="">Tout</option><option value="sorties">Sorties</option><option value="repas">Idées de repas</option><option value="ticket">Ticket de caisse</option><option value="aversions">Goûts</option>
+          </select>
+        </div>
+        <div id="whoList"></div>
+      </div>
+    </details>
+    <details class="acc" id="accAdmCode">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></span><span class="tt"><b>Code secret administrateur</b><span class="sub">À taper dans « Code éducateur »</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <form id="fAdmCode">
+          <div class="f"><label for="aNew">Nouveau code secret <small>(4 à 8 chiffres)</small></label><input id="aNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
+          <div class="f"><label for="aConf">Confirme le code</label><input id="aConf" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" required></div>
+          <p class="err" id="aErr"></p>
+          <button class="btn wide">Enregistrer</button>
+        </form>
+      </div>
+    </details>
+  </section>
+
+<!-- ============ Ticket de caisse ============ -->
+<style>
+.receipt{position:relative;background:var(--paper);color:#0a2f38;border-radius:6px 6px 0 0;padding:22px 18px 26px;margin:6px 4px 34px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;box-shadow:0 20px 50px #0008}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 7px) 0 0/14px 14px repeat-x,linear-gradient(45deg,transparent 7px,var(--paper) 7px) 0 0/14px 14px repeat-x}
+.rHead{text-align:center;border-bottom:2px dashed #0a2f3855;padding-bottom:12px;margin-bottom:10px}
+.rHead b{display:block;font:700 18px "JetBrains Mono",monospace;letter-spacing:.12em}
+.rHead span{font-size:12px;opacity:.7}
+.rLine{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dotted #0a2f3833}
+.rLine .q{font-weight:600;font-size:15px}
+.rLine .n{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.rLine .n small{display:block;font-weight:400;font-size:11px;opacity:.7;margin-top:2px}
+.rLine.done .n,.rLine.done .q{text-decoration:line-through;opacity:.45}
+.rChk{width:28px;height:28px;border-radius:7px;border:2px solid #0a2f38;display:grid;place-items:center;color:var(--paper);font-weight:700;font-size:15px}
+.rLine.done .rChk{background:#0a2f38}
+.rDel{width:32px;height:32px;border-radius:8px;color:#0a2f38;opacity:.55;font-size:18px}
+.rDel:hover{opacity:1;color:#be123c}
+.rLine .grid2{display:flex;align-items:center;gap:8px}
+.rTot{display:flex;justify-content:space-between;padding-top:12px;margin-top:6px;border-top:2px dashed #0a2f3855;font-weight:700}
+.rEmpty{text-align:center;padding:20px 0;opacity:.6;font-size:14px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);font:600 22px Inter;color:var(--cy);flex:none}
+.qty input{text-align:center;font-weight:700}
+.catItem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);margin-bottom:6px}
+.catItem span{flex:1;overflow-wrap:anywhere}
+.catItem button{min-height:36px;font-size:13px}
+</style>
+  <section id="vTicket" class="hide">
+    <details class="acc" id="accAdd" open>
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="tt"><b>Ajouter un article</b><span class="sub">Choisis-le ou crée-le</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body">
+        <form id="fTicket">
+          <div class="f"><label for="tSel">Article</label><select id="tSel" required></select></div>
+          <div class="f hide" id="tNewBox"><label for="tNew">Nom du nouvel article</label><input id="tNew" maxlength="50" autocomplete="off" placeholder="Ex. Lait demi-écrémé"></div>
+          <div class="f"><span class="lab">Quantité</span>
+            <div class="qty"><button type="button" id="tMinus" aria-label="Moins">−</button><input id="tQte" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Quantité"><button type="button" id="tPlus" aria-label="Plus">+</button></div>
+          </div>
+          <p class="err" id="tErr"></p>
+          <button class="btn wide">Ajouter au ticket</button>
+        </form>
+      </div>
+    </details>
+
+    <div class="receipt" id="receipt"></div>
+    <button class="ghost" id="tClear" style="width:100%;margin-bottom:12px">Retirer les articles achetés</button>
+
+    <details class="acc" id="accCat">
+      <summary><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="tt"><b>Articles enregistrés</b><span class="sub" id="sumCat">—</span></span><span class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+      <div class="body"><div id="catList"></div></div>
+    </details>
+  </section>
+</div>
+
+<!-- ============ Feuilles (formulaires) ============ -->
+<style>
+.sheet{position:fixed;inset:0;background:#020a0ccc;display:grid;align-items:end;justify-items:center;z-index:10;backdrop-filter:blur(4px)}
+.panel{width:100%;max-width:580px;max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--cyx);border-bottom:0;border-radius:24px 24px 0 0;padding:22px 18px 28px;animation:up .25s}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.panel h2{font-size:23px;margin-bottom:16px}
+.eur{position:relative}.eur input{padding-right:36px}.eur::after{content:"€";position:absolute;right:14px;top:12px;color:var(--mute)}
+.foot{display:flex;gap:10px;margin-top:18px}.foot>*{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cy);color:#04262e;font-weight:600;padding:12px 18px;border-radius:14px;z-index:40;box-shadow:0 10px 30px #0008;max-width:90vw;text-align:center}
+</style>
+<div class="sheet hide" id="sSortie">
+  <form class="panel" id="fSortie">
+    <h2>Demande de sortie</h2>
+    <div class="f"><label for="sTitre">Titre</label><input id="sTitre" required maxlength="80" placeholder="Ex. Bowling samedi"></div>
+    <div class="f"><label for="sExpl">Explique ta sortie</label><textarea id="sExpl" required maxlength="800" placeholder="Où, quand, pourquoi…"></textarea></div>
+    <div class="f"><label>Nombre de personnes</label>
+      <div class="row">
+        <select id="sMin" aria-label="Minimum"></select>
+        <select id="sMax" aria-label="Maximum"></select>
+      </div>
+    </div>
+    <div class="f"><label for="sBudget">Budget nécessaire</label><div class="eur"><input id="sBudget" type="number" min="0" step="1" inputmode="numeric" required placeholder="0"></div></div>
+    <div class="f"><label for="sDet">Détails et besoins <small>(transport, matériel, horaires…)</small></label><textarea id="sDet" maxlength="1200" placeholder="Ce dont on a besoin…"></textarea></div>
+    <p class="err" id="sErr"></p>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn">Envoyer la demande</button></div>
+  </form>
+</div>
+<div class="sheet hide" id="sRepas">
+  <form class="panel" id="fRepas">
+    <h2>Idée de repas</h2>
+    <div class="f"><label for="rNom">Nom du repas</label><input id="rNom" required maxlength="80" placeholder="Ex. Tacos maison"></div>
+    <div class="f"><label for="rIng">Ingrédients <small>(un par ligne)</small></label><textarea id="rIng" required style="min-height:160px" placeholder="Tortillas&#10;Poulet&#10;Fromage râpé"></textarea></div>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn">Valider et envoyer</button></div>
+  </form>
+</div>
+<div class="sheet hide" id="sRefus">
+  <form class="panel" id="fRefus">
+    <h2>Pourquoi refuser&nbsp;?</h2>
+    <div class="f"><label for="refTxt">Raison <small>(visible par le jeune)</small></label><textarea id="refTxt" required maxlength="600"></textarea></div>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn" style="background:var(--no);color:#fff">Refuser</button></div>
+  </form>
+</div>
+<div class="sheet hide" id="sPrenom">
+  <form class="panel" id="fPrenom">
+    <h2>C'est qui&nbsp;?</h2>
+    <div class="f"><label for="pNom">Ton prénom</label><input id="pNom" required maxlength="30" autocomplete="off" placeholder="Ex. Léa"></div>
+    <div class="foot"><button type="button" class="ghost" data-close>Annuler</button><button class="btn">Valider</button></div>
+  </form>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+/* ===== Firebase ===== Laisse null pour rester en local. */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCjzBqU2GK2FjERaOTJu9c-c5r7T9MOz-Y",
+  authDomain: "foyer-sorties-repas.firebaseapp.com",
+  projectId: "foyer-sorties-repas",
+  storageBucket: "foyer-sorties-repas.firebasestorage.app",
+  messagingSenderId: "997968255681",
+  appId: "1:997968255681:web:228a0e74984d17d59f1240"
+};
+</script>
+<script>
+{
+const DEFAULT_CODE = "2224";        // code éducateur par défaut
+const DEFAULT_ADMIN = "4321";       // code secret administrateur par défaut (modifiable dans la page admin)
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+const ls = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const COLS = ["sorties","repas","menu","aversions","config","appareils","articles","ticket"];
+const S = {role: ls.get("foyer_role", null), data: Object.fromEntries(COLS.map(c => [c, []])), config: {}, cfgOk: false,
+  filt: {sorties: "attente", repas: "attente"}, refus: null, prenom: ls.get("foyer_prenom", ""), sel: null, avDirty: false, pendingCook: null, devDone: false};
+const mine = new Set(ls.get("foyer_mine", []));
+const currentCode = () => String(S.config.code || DEFAULT_CODE);
+const adminCode = () => String(S.config.adminCode || DEFAULT_ADMIN);
+
+/* ---------- Appareil ---------- */
+const DEV = (() => { let d = ls.get("foyer_dev", null); if (!d) { d = "d" + uid(); ls.set("foyer_dev", d); } return d; })();
+function modele(){
+  const u = navigator.userAgent;
+  const m = u.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build[^;)]*)?[;)]/);
+  if (m && m[1] && !/^(K|wv|Linux)$/i.test(m[1].trim())) return m[1].trim();
+  if (/iPhone/.test(u)) return "iPhone"; if (/iPad/.test(u)) return "iPad";
+  if (/Android/.test(u)) return "Android"; if (/Windows/.test(u)) return "PC Windows"; if (/Macintosh/.test(u)) return "Mac";
+  return "Appareil";
+}
+function devName(id){
+  if (!id) return "Inconnu";
+  const a = S.data.appareils.find(x => x.id === id);
+  if (a?.nom) return a.nom;
+  return (a?.modele || "Appareil") + " #" + id.slice(-4);
+}
+function touchDev(){ if (store && S.devDone) store.upd("appareils", DEV, {dernier: Date.now()}).catch(() => {}); }
+
+/* ---------- Stockage : base partagée Claude > Firebase > local ---------- */
+let store = null;
+function localStore(){
+  const subs = {};
+  const read = c => ls.get("foyer_db_"+c, []);
+  const emit = c => (subs[c]||[]).forEach(f => f(read(c)));
+  addEventListener("storage", e => COLS.forEach(c => e.key === "foyer_db_"+c && emit(c)));
+  return {
+    mode: "local",
+    sub(c, f){ (subs[c] ||= []).push(f); f(read(c)); },
+    async set(c, o){ const a = read(c).filter(x => x.id !== o.id); a.push(o); ls.set("foyer_db_"+c, a); emit(c); },
+    async upd(c, id, p){ ls.set("foyer_db_"+c, read(c).map(x => x.id === id ? {...x, ...p} : x)); emit(c); },
+    async del(c, id){ ls.set("foyer_db_"+c, read(c).filter(x => x.id !== id)); emit(c); }
+  };
+}
+function docStore(db, mode, ref){
+  return {
+    mode,
+    sub(c, f, onErr){ db.collection(c).onSnapshot(s => f(s.docs.map(d => ({...d.data(), id: d.id}))), e => { console.warn(c, e); syncChip("Erreur de synchro", false); onErr && onErr(e); }); },
+    set: (c, o) => ref(c, o.id).set(o),
+    upd: (c, id, p) => ref(c, id).update(p),
+    del: (c, id) => ref(c, id).delete()
+  };
+}
+function loadScript(src){ return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+async function pickStore(){
+  if (window.claude?.use) {
+    const db = await Promise.race([window.claude.use("db"), new Promise(r => setTimeout(() => r(null), 10000))]).catch(() => null);
+    if (db) return docStore(db, "partagé", (c, id) => db.doc(c + "/" + id));
+  }
+  if (FIREBASE_CONFIG) {
+    try {
+      const v = "10.12.2";
+      await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+      await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+      firebase.initializeApp(FIREBASE_CONFIG);
+      const fs = firebase.firestore();
+      return docStore(fs, "Firebase", (c, id) => fs.collection(c).doc(id));
+    } catch (e) { console.warn("Firebase indisponible", e); }
+  }
+  return localStore();
+}
+function syncChip(t, on){ const c = $("sync"); c.textContent = t; c.classList.toggle("on", !!on); }
+async function saveConfig(patch){
+  if (!store) throw new Error("pas de connexion");
+  const o = {...S.config, ...patch, id: "app"};
+  await store.set("config", o);
+  S.config = o;
+}
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add("hide"), 2600); }
+function twoTap(btn, key, label, confirmLabel, action){
+  if (twoTap.k !== key) { twoTap.k = key; btn.textContent = confirmLabel; setTimeout(() => { if (twoTap.k === key) { twoTap.k = null; btn.textContent = label; } }, 3000); return; }
+  twoTap.k = null; action();
+}
+
+/* ---------- Menus déroulants : mémoriser ouvert / fermé ---------- */
+document.querySelectorAll("details.acc").forEach(d => {
+  const v = ls.get("foyer_acc_" + d.id, null);
+  if (v !== null) d.open = v;
+  d.addEventListener("toggle", () => { ls.set("foyer_acc_" + d.id, d.open); if (d.open) render(); });
+});
+
+/* ---------- Navigation ---------- */
+const TITLES = {jeune: "Espace jeune", edu: "Espace éducateur", admin: "Administrateur", ticket: "Ticket de caisse"};
+function show(){
+  $("vRole").classList.toggle("hide", !!S.role);
+  $("vJeune").classList.toggle("hide", S.role !== "jeune");
+  $("vEdu").classList.toggle("hide", S.role !== "edu");
+  $("vAdmin").classList.toggle("hide", S.role !== "admin");
+  $("vTicket").classList.toggle("hide", S.role !== "ticket");
+  $("out").classList.toggle("hide", !S.role);
+  $("out").textContent = S.role === "ticket" ? "← Retour" : "Changer";
+  $("who").textContent = TITLES[S.role] || "Sorties et repas";
+  render();
+}
+function setRole(r){ $("toast").classList.add("hide"); S.role = r; ls.set("foyer_role", r); S.sel = null; show(); scrollTo(0, 0); }
+$("rJeune").onclick = () => setRole("jeune");
+$("rTicket").onclick = () => setRole("ticket");
+$("rEdu").onclick = () => { $("pinForm").classList.toggle("hide"); if (!$("pinForm").classList.contains("hide")) $("pinIn").focus(); };
+$("pinForm").onsubmit = e => {
+  e.preventDefault();
+  if (!S.cfgOk) { $("pinErr").textContent = "Connexion en cours, réessaie dans un instant."; return; }
+  const v = $("pinIn").value.trim();
+  const ok = () => { $("pinIn").value = ""; $("pinErr").textContent = ""; $("pinForm").classList.add("hide"); };
+  if (v === adminCode()) { ls.set("foyer_admin_code", v); ok(); setRole("admin"); }
+  else if (v === currentCode()) { ls.set("foyer_edu_code", v); ok(); setRole("edu"); }
+  else { $("pinErr").textContent = "Code incorrect."; const f = $("pinForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+};
+$("out").onclick = () => setRole(null);
+function checkCodes(){
+  if (!S.cfgOk) return;
+  if (S.role === "edu" && ls.get("foyer_edu_code", DEFAULT_CODE) !== currentCode()) { setRole(null); toast("Le code a changé, retape-le"); }
+  if (S.role === "admin" && ls.get("foyer_admin_code", DEFAULT_ADMIN) !== adminCode()) { setRole(null); toast("Le code a changé, retape-le"); }
+}
+
+/* ---------- Jeune : demandes ---------- */
+$("plus").onclick = () => {
+  const open = $("plus").getAttribute("aria-expanded") !== "true";
+  $("plus").setAttribute("aria-expanded", open);
+  $("choices").classList.toggle("hide", !open);
+  $("plusHint").textContent = open ? "Que veux-tu proposer ?" : "Appuie sur + pour faire une demande";
+};
+const openSheet = id => { $(id).classList.remove("hide"); $(id).querySelector("input,textarea")?.focus(); };
+const closeSheets = () => document.querySelectorAll(".sheet").forEach(s => s.classList.add("hide"));
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheets);
+document.querySelectorAll(".sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) closeSheets(); }));
+addEventListener("keydown", e => { if (e.key === "Escape") { closeSheets(); if (S.sel) { S.sel = null; renderMenuEdu(); } } });
+$("cSortie").onclick = () => openSheet("sSortie");
+$("cRepas").onclick = () => openSheet("sRepas");
+
+const opts = Array.from({length: 30}, (_, i) => i + 1);
+$("sMin").innerHTML = opts.map(n => `<option value="${n}">Minimum : ${n}</option>`).join("");
+$("sMax").innerHTML = opts.map(n => `<option value="${n}">Maximum : ${n}</option>`).join("");
+$("sMin").value = "2"; $("sMax").value = "6";
+
+async function send(col, o, form){
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return false; }
+  try { await store.set(col, o); } catch (e) { console.warn(e); toast("Envoi impossible. Réessaie."); return false; }
+  mine.add(o.id); ls.set("foyer_mine", [...mine]); touchDev();
+  form.reset(); closeSheets();
+  $("plus").setAttribute("aria-expanded", "false"); $("choices").classList.add("hide");
+  $("plusHint").textContent = "Appuie sur + pour faire une demande";
+  $("accMine").open = true;
+  render();
+  toast("Envoyé aux éducateurs ✓");
+  return true;
+}
+$("fSortie").onsubmit = async e => {
+  e.preventDefault();
+  const min = +$("sMin").value, max = +$("sMax").value;
+  if (max < min) { $("sErr").textContent = "Le maximum doit être plus grand que le minimum."; return; }
+  $("sErr").textContent = "";
+  const ok = await send("sorties", {id: uid(), type: "sortie", titre: $("sTitre").value.trim(), expl: $("sExpl").value.trim(), min, max,
+    budget: Math.max(0, +$("sBudget").value || 0), details: $("sDet").value.trim(), statut: "attente", raison: "", note: "", app: DEV, date: Date.now()}, e.target);
+  if (ok) { $("sMin").value = "2"; $("sMax").value = "6"; }
+};
+$("fRepas").onsubmit = e => {
+  e.preventDefault();
+  const ing = $("rIng").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if (!ing.length) return;
+  send("repas", {id: uid(), type: "repas", nom: $("rNom").value.trim(), ingredients: ing, statut: "attente", raison: "", note: "", app: DEV, date: Date.now()}, e.target);
+};
+
+/* ---------- Prénom du jeune ---------- */
+function setPrenom(p){ S.prenom = p.trim().slice(0, 30); ls.set("foyer_prenom", S.prenom); }
+$("fPrenom").onsubmit = e => {
+  e.preventDefault();
+  const p = $("pNom").value.trim(); if (!p) return;
+  setPrenom(p); closeSheets(); S.avDirty = false;
+  const id = S.pendingCook; S.pendingCook = null;
+  if (id) toggleCook(id); else render();
+};
+function askPrenom(cookId){ S.pendingCook = cookId || null; $("pNom").value = S.prenom || ""; openSheet("sPrenom"); }
+
+/* ---------- Aversions ---------- */
+const avId = name => "av_" + norm(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const findAv = name => name ? S.data.aversions.find(a => norm(a.prenom) === norm(name)) : null;
+function conflicts(titre){
+  const t = norm(titre);
+  return S.data.aversions.filter(a => (a.items || []).some(i => { const n = norm(i); return n.length >= 3 && t.includes(n); })).map(a => a.prenom);
+}
+$("avTxt").addEventListener("input", () => S.avDirty = true);
+$("avNom").addEventListener("change", () => {
+  const a = findAv($("avNom").value);
+  if (a) { $("avTxt").value = (a.items || []).join("\n"); S.avDirty = false; }
+});
+$("fAv").onsubmit = async e => {
+  e.preventDefault();
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return; }
+  const name = $("avNom").value.trim(); if (!name) return;
+  const items = $("avTxt").value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 50);
+  const id = avId(name);
+  try {
+    if (items.length) await store.set("aversions", {id, prenom: name, items, app: DEV, date: Date.now()});
+    else if (S.data.aversions.some(a => a.id === id)) await store.del("aversions", id);
+  } catch (err) { console.warn(err); toast("Enregistrement impossible. Réessaie."); return; }
+  setPrenom(name); S.avDirty = false; touchDev();
+  toast(items.length ? "Enregistré ✓" : "Liste vidée");
+  render();
+};
+function renderGouts(){
+  if (S.avDirty || $("fAv").contains(document.activeElement)) return;
+  $("avNom").value = S.prenom || "";
+  const a = findAv(S.prenom);
+  $("avTxt").value = a ? (a.items || []).join("\n") : "";
+}
+function renderAvEdu(){
+  const arr = [...S.data.aversions].filter(a => (a.items || []).length).sort((a, b) => norm(a.prenom).localeCompare(norm(b.prenom)));
+  $("avList").innerHTML = arr.length ? arr.map(a => `<article class="avItem"><header><h4>${esc(a.prenom)}</h4><button class="ghost" data-avdel="${esc(a.id)}">Supprimer</button></header>
+    <div class="meta">${(a.items || []).map(i => `<span class="tag">${esc(i)}</span>`).join("")}</div></article>`).join("")
+    : `<div class="empty">Aucun jeune n'a encore indiqué ce qu'il n'aime pas.</div>`;
+}
+$("avList").onclick = e => {
+  const b = e.target.closest("[data-avdel]"); if (!b || !store) return;
+  twoTap(b, "av" + b.dataset.avdel, "Supprimer", "Confirmer ?", () => store.del("aversions", b.dataset.avdel).then(() => toast("Supprimé")).catch(console.warn));
+};
+
+/* ---------- Menu de la semaine ---------- */
+const DAYS = ["Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche","Lundi","Mardi","Mercredi"];
+const MOMENTS = [["midi","Midi"],["soir","Soir"]];
+function startDate(){
+  const v = S.config.menuDebut; if (!v) return null;
+  const [y, m, d] = v.split("-").map(Number); if (!y) return null;
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() - ((dt.getDay() - 2 + 7) % 7));
+  return dt;
+}
+const isoDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function dayCell(i){
+  const d0 = startDate(); let sub = "";
+  if (d0) { const x = new Date(d0); x.setDate(x.getDate() + i); sub = x.toLocaleDateString("fr-FR", {day: "numeric", month: "short"}); }
+  return `<div class="mday">${DAYS[i]}${sub ? `<small>${sub}</small>` : ""}</div>`;
+}
+function gridHTML(slotFn){
+  let h = `<div class="mgrid"><div></div>${MOMENTS.map(([, l]) => `<div class="mh">${l}</div>`).join("")}`;
+  DAYS.forEach((_, i) => {
+    if (i === 7) h += `<div class="msep">Semaine suivante</div>`;
+    h += dayCell(i) + MOMENTS.map(([k]) => slotFn(`${i}-${k}`)).join("");
+  });
+  return h + `</div>`;
+}
+const mealAt = slot => S.data.menu.find(m => m.slot === slot);
+const cooksTxt = m => (m.cuisiniers || []).length ? `<span>🍳 ${m.cuisiniers.map(esc).join(", ")}</span>` : "";
+function mcard(m){
+  const w = conflicts(m.titre);
+  return `<div class="mcard${S.sel === m.id ? " sel" : ""}" data-mid="${esc(m.id)}"><b>${esc(m.titre)}</b><span>👥 ${esc(m.nb)} pers.</span>${cooksTxt(m)}${w.length ? `<span class="warnTxt">⚠ N'aime pas : ${w.map(esc).join(", ")}</span>` : ""}
+    <button class="x" data-x="${esc(m.id)}" aria-label="${m.slot ? "Retirer de la case" : "Supprimer le repas"}">×</button></div>`;
+}
+function renderMenuEdu(){
+  if (drag?.on || S.role !== "edu" || !$("accMenu").open) return;
+  const d0 = startDate();
+  if (document.activeElement !== $("mDebut")) $("mDebut").value = d0 ? isoDate(d0) : "";
+  $("pool").innerHTML = S.data.menu.filter(m => !m.slot).sort((a, b) => (a.date||0) - (b.date||0)).map(mcard).join("");
+  $("eGrid").innerHTML = gridHTML(slot => { const m = mealAt(slot); return `<div class="slot" data-slot="${slot}">${m ? mcard(m) : ""}</div>`; });
+  const sel = S.data.menu.find(m => m.id === S.sel);
+  if (S.sel && !sel) S.sel = null;
+  $("eduMenu").classList.toggle("picking", !!sel);
+  $("mHint").classList.toggle("on", !!sel);
+  $("mHint").textContent = sel ? `Touche une case pour y placer « ${sel.titre} » (ou la zone du haut pour la retirer).` : "Glisse une carte dans une case Midi ou Soir. Tu peux aussi toucher la carte puis la case.";
+}
+async function placeMeal(id, slot){
+  slot = slot || null; S.sel = null;
+  const m = S.data.menu.find(x => x.id === id); if (!m || !store) { renderMenuEdu(); return; }
+  const from = m.slot || null;
+  if (from === slot) { renderMenuEdu(); return; }
+  const occ = slot ? S.data.menu.find(x => x.slot === slot && x.id !== id) : null;
+  const ops = [store.upd("menu", id, {slot})];
+  if (occ) ops.push(store.upd("menu", occ.id, {slot: from}));
+  m.slot = slot; if (occ) occ.slot = from;
+  render();
+  await Promise.all(ops).catch(e => { console.warn(e); toast("Erreur, réessaie"); });
+}
+$("fMeal").onsubmit = async e => {
+  e.preventDefault();
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return; }
+  const titre = $("mTitre").value.trim(), nb = Math.max(1, Math.min(99, parseInt($("mNb").value, 10) || 0));
+  if (!titre || !nb) return;
+  try { await store.set("menu", {id: uid(), titre, nb, slot: null, cuisiniers: [], date: Date.now()}); }
+  catch (err) { console.warn(err); toast("Création impossible. Réessaie."); return; }
+  $("mTitre").value = ""; $("mTitre").focus();
+};
+$("mDebut").addEventListener("change", () => saveConfig({menuDebut: $("mDebut").value || ""}).then(render).catch(e => { console.warn(e); toast("Erreur, réessaie"); }));
+$("mReset").onclick = () => twoTap($("mReset"), "reset", "Nouvelle semaine", "Vider les cases ?", async () => {
+  if (!store) return;
+  const placed = S.data.menu.filter(m => m.slot || (m.cuisiniers || []).length);
+  try {
+    await Promise.all(placed.map(m => store.upd("menu", m.id, {slot: null, cuisiniers: []})));
+    const d0 = startDate(); if (d0) { d0.setDate(d0.getDate() + 7); await saveConfig({menuDebut: isoDate(d0)}); }
+    toast("Cases vidées, les repas restent disponibles");
+  } catch (e) { console.warn(e); toast("Erreur, réessaie"); }
+});
+
+/* Glisser-déposer (souris et doigt) + toucher-puis-placer */
+let drag = null, lastDrag = 0;
+$("eduMenu").addEventListener("pointerdown", e => {
+  const c = e.target.closest(".mcard[data-mid]");
+  if (!c || e.target.closest("button") || e.button > 0) return;
+  drag = {id: c.dataset.mid, el: c, x: e.clientX, y: e.clientY, on: false, ghost: null, over: null};
+});
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    drag.on = true;
+    const r = drag.el.getBoundingClientRect();
+    drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
+    const g = drag.el.cloneNode(true); g.classList.remove("sel"); g.classList.add("ghost"); g.style.width = r.width + "px";
+    document.body.appendChild(g); drag.ghost = g; drag.el.classList.add("dragging");
+  }
+  e.preventDefault();
+  drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px) rotate(2deg)`;
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest("#eduMenu [data-slot]") || null;
+  if (t !== drag.over) { drag.over?.classList.remove("over"); t?.classList.add("over"); drag.over = t; }
+  const edge = 70;
+  if (e.clientY < edge) scrollBy(0, -14); else if (e.clientY > innerHeight - edge) scrollBy(0, 14);
+}, {passive: false});
+function endDrag(e){
+  if (!drag) return;
+  const d = drag; drag = null;
+  d.ghost?.remove(); d.el.classList.remove("dragging"); d.over?.classList.remove("over");
+  if (d.on) {
+    lastDrag = Date.now();
+    if (d.over && e.type === "pointerup") placeMeal(d.id, d.over.dataset.slot);
+    else renderMenuEdu();
+  } else if (e.type === "pointerup") {
+    const inSlot = d.el.closest("[data-slot]")?.dataset.slot;
+    if (S.sel && S.sel !== d.id && inSlot) placeMeal(S.sel, inSlot);
+    else { S.sel = S.sel === d.id ? null : d.id; renderMenuEdu(); }
+  }
+}
+addEventListener("pointerup", endDrag);
+addEventListener("pointercancel", endDrag);
+$("eduMenu").addEventListener("click", e => {
+  if (Date.now() - lastDrag < 400) return;
+  const x = e.target.closest("[data-x]");
+  if (x) {
+    const m = S.data.menu.find(v => v.id === x.dataset.x); if (!m || !store) return;
+    if (m.slot) { placeMeal(m.id, null); return; }
+    twoTap(x, "meal" + m.id, "×", "Suppr. ?", () => { if (S.sel === m.id) S.sel = null; store.del("menu", m.id).then(() => toast("Repas supprimé")).catch(console.warn); });
+    return;
+  }
+  if (e.target.closest(".mcard")) return;
+  const s = e.target.closest("[data-slot]");
+  if (s && S.sel) placeMeal(S.sel, s.dataset.slot);
+});
+
+/* Côté jeune : menu + se positionner */
+function renderMenuJeune(){
+  $("jMe").innerHTML = S.prenom ? `Tu es <b>${esc(S.prenom)}</b><button class="link" data-prenom>changer</button>` : `Indique ton prénom pour pouvoir cuisiner<button class="link" data-prenom>ajouter</button>`;
+  const me = norm(S.prenom);
+  $("jGrid").innerHTML = gridHTML(slot => {
+    const m = mealAt(slot);
+    if (!m) return `<div class="slot vide">—</div>`;
+    const on = !!me && (m.cuisiniers || []).some(n => norm(n) === me);
+    return `<div class="slot"><div class="jmeal"><b>${esc(m.titre)}</b><span class="nb">👥 ${esc(m.nb)} personnes</span>${cooksTxt(m)}
+      <button class="cook${on ? " on" : ""}" data-cook="${esc(m.id)}" aria-pressed="${on}">${on ? "✓ Je cuisine" : "Je cuisine"}</button></div></div>`;
+  });
+}
+async function toggleCook(id){
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return; }
+  if (!S.prenom) { askPrenom(id); return; }
+  const m = S.data.menu.find(x => x.id === id); if (!m) return;
+  const me = norm(S.prenom), list = m.cuisiniers || [];
+  const has = list.some(n => norm(n) === me);
+  const nl = has ? list.filter(n => norm(n) !== me) : [...list, S.prenom];
+  m.cuisiniers = nl; render();
+  try { await store.upd("menu", id, {cuisiniers: nl}); toast(has ? "Tu ne cuisines plus ce repas" : "Tu cuisines ce repas ✓"); }
+  catch (e) { console.warn(e); toast("Erreur, réessaie"); }
+}
+$("jMenu").onclick = e => {
+  if (e.target.closest("[data-prenom]")) { askPrenom(); return; }
+  const b = e.target.closest("[data-cook]"); if (b) toggleCook(b.dataset.cook);
+};
+
+/* ---------- Codes ---------- */
+function codeForm(form, a, b, err, key, other, okMsg){
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const v = $(a).value.trim(), c = $(b).value.trim();
+    if (!/^\d{4,8}$/.test(v)) { $(err).textContent = "Le code doit faire 4 à 8 chiffres."; return; }
+    if (v !== c) { $(err).textContent = "Les deux codes ne sont pas pareils."; return; }
+    if (v === other()) { $(err).textContent = "Ce code est déjà utilisé pour l'autre espace."; return; }
+    $(err).textContent = "";
+    const lsKey = key === "code" ? "foyer_edu_code" : "foyer_admin_code";
+    const old = ls.get(lsKey, null);
+    ls.set(lsKey, v); // avant l'envoi, pour ne pas se déconnecter soi-même
+    try { await saveConfig({[key]: v}); }
+    catch (er) { console.warn(er); ls.set(lsKey, old); $(err).textContent = "Enregistrement impossible. Vérifie la connexion."; return; }
+    form.reset(); toast(okMsg);
+  };
+}
+codeForm($("fCode"), "cNew", "cConf", "cErr", "code", adminCode, "Nouveau code éducateur enregistré ✓");
+codeForm($("fAdmCode"), "aNew", "aConf", "aErr", "adminCode", currentCode, "Nouveau code secret enregistré ✓");
+
+/* ---------- Demandes : rendu ---------- */
+const STAT = {attente: "En attente", accepte: "Acceptées", refuse: "Refusées"};
+const STAT1 = {attente: "En attente", accepte: "Acceptée", refuse: "Refusée"};
+const when = t => t ? new Date(t).toLocaleString("fr-FR", {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "";
+function itemHTML(x, mode, col){
+  const title = x.type === "sortie" ? x.titre : x.nom;
+  let body = "";
+  if (x.type === "sortie") {
+    body = `<div class="meta"><span class="tag">${esc(x.min)} à ${esc(x.max)} personnes</span><span class="tag">Budget ${esc(x.budget)} €</span></div>
+      <p>${esc(x.expl)}</p>${x.details ? `<div class="lbl">Détails et besoins</div><p>${esc(x.details)}</p>` : ""}`;
+  } else {
+    body = `<div class="lbl">Ingrédients (${(x.ingredients||[]).length})</div><ul>${(x.ingredients||[]).map(i => `<li>${esc(i)}</li>`).join("")}</ul>`;
+  }
+  const why = x.statut === "refuse" && x.raison ? `<div class="why"><b>Raison du refus :</b> ${esc(x.raison)}</div>` : "";
+  const note = x.note && mode !== "edu" ? `<div class="noteBox"><b>Note des éducateurs :</b> ${esc(x.note)}</div>` : "";
+  const acts = mode === "edu" ? `
+    <div class="f" style="margin-top:12px"><label for="n_${esc(x.id)}">Note de l'équipe</label><textarea id="n_${esc(x.id)}" data-note="${esc(x.id)}" data-col="${col}" placeholder="Remarque, date proposée…" style="min-height:70px">${esc(x.note)}</textarea></div>
+    <div class="acts">
+      ${x.statut !== "accepte" ? `<button class="ok" data-act="accepte" data-col="${col}" data-id="${esc(x.id)}">Accepter</button>` : ""}
+      ${x.statut !== "refuse" ? `<button class="no" data-act="refuse" data-col="${col}" data-id="${esc(x.id)}">Refuser</button>` : ""}
+      ${x.statut !== "attente" ? `<button class="ghost" data-act="attente" data-col="${col}" data-id="${esc(x.id)}">Remettre en attente</button>` : ""}
+      <button class="ghost" data-act="del" data-col="${col}" data-id="${esc(x.id)}">Supprimer</button>
+    </div>` : "";
+  const dev = mode === "admin" ? `<span class="tag who">📱 ${esc(devName(x.app))}</span>` : "";
+  const typ = mode !== "edu" ? `<span class="tag">${x.type === "sortie" ? "Sortie" : "Repas"}</span>` : "";
+  return `<article class="item"><div class="meta" style="margin-top:0"><span class="tag st ${esc(x.statut)}">${STAT1[x.statut] || ""}</span>${typ}${dev}<span class="when">${when(x.date)}</span></div>
+    <h4>${esc(title)}</h4>${body}${why}${note}${acts}</article>`;
+}
+function renderList(col){
+  const arr = S.data[col], f0 = S.filt[col];
+  const sel = $("flt_" + col);
+  if (document.activeElement !== sel) {
+    sel.innerHTML = Object.entries(STAT).map(([k, v]) => `<option value="${k}">${v} (${arr.filter(x => x.statut === k).length})</option>`).join("") + `<option value="tout">Toutes (${arr.length})</option>`;
+    sel.value = f0;
+  }
+  const f = arr.filter(x => f0 === "tout" || x.statut === f0).sort((a, b) => f0 === "attente" ? a.date - b.date : b.date - a.date);
+  const focused = document.activeElement?.dataset?.note;
+  if (focused && f.some(x => x.id === focused)) return;
+  $("list_" + col).innerHTML = f.length ? f.map(x => itemHTML(x, "edu", col)).join("") : `<div class="empty">Rien ici pour le moment.</div>`;
+}
+document.querySelectorAll("[data-filter]").forEach(s => s.addEventListener("change", () => { S.filt[s.dataset.filter] = s.value; renderList(s.dataset.filter); }));
+$("vEdu").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b || !store) return;
+  const id = b.dataset.id, a = b.dataset.act, col = b.dataset.col;
+  if (a === "refuse") { S.refus = {col, id}; $("refTxt").value = ""; openSheet("sRefus"); return; }
+  if (a === "del") { twoTap(b, "del" + id, "Supprimer", "Confirmer ?", () => store.del(col, id).then(() => toast("Supprimé")).catch(console.warn)); return; }
+  await store.upd(col, id, {statut: a, raison: ""}).catch(console.warn);
+  toast(a === "accepte" ? "Demande acceptée ✓" : "Remise en attente");
+});
+$("vEdu").addEventListener("change", e => {
+  const id = e.target.dataset.note; if (!id || !store) return;
+  store.upd(e.target.dataset.col, id, {note: e.target.value.trim()}).then(() => toast("Note enregistrée")).catch(console.warn);
+});
+$("fRefus").onsubmit = async e => {
+  e.preventDefault();
+  const r = $("refTxt").value.trim(); if (!r || !S.refus) return;
+  await store.upd(S.refus.col, S.refus.id, {statut: "refuse", raison: r}).catch(console.warn);
+  S.refus = null; closeSheets(); toast("Demande refusée");
+};
+
+/* ---------- Ticket de caisse ---------- */
+const NEW = "__new";
+function renderTicketForm(){
+  const sel = $("tSel"); if (document.activeElement === sel) return;
+  const cur = sel.value;
+  const arts = [...S.data.articles].sort((a, b) => norm(a.nom).localeCompare(norm(b.nom)));
+  sel.innerHTML = `<option value="" disabled>— Choisis un article —</option>` + arts.map(a => `<option value="${esc(a.id)}">${esc(a.nom)}</option>`).join("") + `<option value="${NEW}">➕ Créer un nouvel article…</option>`;
+  sel.value = arts.some(a => a.id === cur) || cur === NEW ? cur : (arts.length ? "" : NEW);
+  $("tNewBox").classList.toggle("hide", sel.value !== NEW);
+}
+$("tSel").addEventListener("change", () => { $("tNewBox").classList.toggle("hide", $("tSel").value !== NEW); if ($("tSel").value === NEW) $("tNew").focus(); });
+const clampQ = v => Math.max(1, Math.min(99, parseInt(v, 10) || 1));
+$("tMinus").onclick = () => $("tQte").value = clampQ(+$("tQte").value - 1);
+$("tPlus").onclick = () => $("tQte").value = clampQ(+$("tQte").value + 1);
+$("fTicket").onsubmit = async e => {
+  e.preventDefault();
+  if (!store) { toast("Connexion en cours, réessaie dans un instant"); return; }
+  let v = $("tSel").value, nom;
+  const qte = clampQ($("tQte").value);
+  try {
+    if (v === NEW) {
+      nom = $("tNew").value.trim();
+      if (!nom) { $("tErr").textContent = "Écris le nom du nouvel article."; return; }
+      const ex = S.data.articles.find(a => norm(a.nom) === norm(nom));
+      if (ex) { v = ex.id; nom = ex.nom; }
+      else { v = "art_" + uid(); await store.set("articles", {id: v, nom, app: DEV, date: Date.now()}); }
+    } else {
+      const a = S.data.articles.find(x => x.id === v);
+      if (!a) { $("tErr").textContent = "Choisis un article dans la liste."; return; }
+      nom = a.nom;
+    }
+    $("tErr").textContent = "";
+    await store.set("ticket", {id: uid(), article: v, nom, qte, achete: false, app: DEV, date: Date.now()});
+  } catch (err) { console.warn(err); toast("Ajout impossible. Réessaie."); return; }
+  touchDev();
+  $("tNew").value = ""; $("tQte").value = 1; $("tSel").value = v; $("tNewBox").classList.add("hide");
+  toast(`${qte} × ${nom} ajouté ✓`);
+};
+function renderTicket(){
+  renderTicketForm();
+  const lines = [...S.data.ticket].sort((a, b) => (a.achete - b.achete) || (a.date - b.date));
+  const restant = lines.filter(l => !l.achete);
+  const total = restant.reduce((s, l) => s + (+l.qte || 0), 0);
+  $("receipt").innerHTML = `<div class="rHead"><b>TICKET DE CAISSE</b><span>Foyer · ${new Date().toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})}</span></div>` +
+    (lines.length ? lines.map(l => `<div class="rLine${l.achete ? " done" : ""}">
+      <button class="rChk" data-buy="${esc(l.id)}" aria-pressed="${!!l.achete}" aria-label="${l.achete ? "Marquer à acheter" : "Marquer acheté"}">${l.achete ? "✓" : ""}</button>
+      <div class="n"><span class="q">${esc(l.qte)} ×</span> ${esc(l.nom)}<small>par ${esc(devName(l.app))} · ${when(l.date)}</small></div>
+      <button class="rDel" data-tdel="${esc(l.id)}" aria-label="Retirer du ticket">×</button></div>`).join("")
+      : `<div class="rEmpty">Le ticket est vide.<br>Ajoute un article au-dessus.</div>`) +
+    `<div class="rTot"><span>À ACHETER</span><span>${restant.length} ligne${restant.length > 1 ? "s" : ""} · ${total} article${total > 1 ? "s" : ""}</span></div>`;
+  $("tClear").classList.toggle("hide", !lines.some(l => l.achete));
+  const arts = [...S.data.articles].sort((a, b) => norm(a.nom).localeCompare(norm(b.nom)));
+  $("sumCat").textContent = `${arts.length} article${arts.length > 1 ? "s" : ""} dans la liste`;
+  $("catList").innerHTML = arts.length ? arts.map(a => `<div class="catItem"><span>${esc(a.nom)}</span><button class="ghost" data-adel="${esc(a.id)}">Supprimer</button></div>`).join("") : `<div class="empty">Aucun article enregistré.</div>`;
+}
+$("receipt").onclick = e => {
+  if (!store) return;
+  const b = e.target.closest("[data-buy]");
+  if (b) { const l = S.data.ticket.find(x => x.id === b.dataset.buy); if (l) store.upd("ticket", l.id, {achete: !l.achete}).catch(console.warn); return; }
+  const d = e.target.closest("[data-tdel]");
+  if (d) twoTap(d, "t" + d.dataset.tdel, "×", "?", () => store.del("ticket", d.dataset.tdel).catch(console.warn));
+};
+$("tClear").onclick = () => twoTap($("tClear"), "tclear", "Retirer les articles achetés", "Sûr ? Appuie encore", () =>
+  Promise.all(S.data.ticket.filter(l => l.achete).map(l => store.del("ticket", l.id))).then(() => toast("Articles achetés retirés")).catch(console.warn));
+$("catList").onclick = e => {
+  const b = e.target.closest("[data-adel]"); if (!b || !store) return;
+  twoTap(b, "a" + b.dataset.adel, "Supprimer", "Confirmer ?", () => store.del("articles", b.dataset.adel).then(() => toast("Article supprimé")).catch(console.warn));
+};
+
+/* ---------- Administrateur ---------- */
+function senders(){
+  const all = [];
+  for (const x of S.data.sorties) all.push({col: "sorties", x});
+  for (const x of S.data.repas) all.push({col: "repas", x});
+  for (const x of S.data.ticket) all.push({col: "ticket", x});
+  for (const x of S.data.aversions) all.push({col: "aversions", x});
+  return all;
+}
+function renderAdmin(){
+  const all = senders();
+  const count = id => all.filter(o => o.x.app === id).length;
+  const devs = [...S.data.appareils].sort((a, b) => (b.dernier || 0) - (a.dernier || 0));
+  $("sumDev").textContent = `${devs.length} appareil${devs.length > 1 ? "s" : ""} connu${devs.length > 1 ? "s" : ""}`;
+  const focused = document.activeElement?.dataset?.dev;
+  if (!focused) {
+    $("devList").innerHTML = devs.length ? devs.map(d => `<div class="dev${d.id === DEV ? " mine" : ""}">
+      <input data-dev="${esc(d.id)}" value="${esc(d.nom || "")}" maxlength="40" placeholder="${esc((d.modele || "Appareil") + " #" + d.id.slice(-4))}" aria-label="Nom de l'appareil">
+      <div class="count">${count(d.id)}<small>envois</small></div>
+      <div class="info"><span>📱 ${esc(d.modele || "?")}</span><span>#${esc(d.id.slice(-4))}</span><span>Vu ${when(d.dernier)}</span>${d.id === DEV ? `<span style="color:var(--cy)">← cet appareil</span>` : ""}</div></div>`).join("")
+      : `<div class="empty">Aucun appareil pour le moment.</div>`;
+  }
+  const wDev = $("wDev");
+  if (document.activeElement !== wDev) {
+    const cur = wDev.value;
+    const ids = [...new Set([...devs.map(d => d.id), ...all.map(o => o.x.app || "")])];
+    wDev.innerHTML = `<option value="">Tous les appareils</option>` + ids.map(id => `<option value="${esc(id)}">${esc(id ? devName(id) : "Inconnu (anciens envois)")} (${all.filter(o => (o.x.app || "") === id).length})</option>`).join("");
+    wDev.value = ids.includes(cur) ? cur : "";
+  }
+  const fd = wDev.value, ft = $("wType").value;
+  const list = all.filter(o => (!fd || (o.x.app || "") === fd) && (!ft || o.col === ft)).sort((a, b) => (b.x.date || 0) - (a.x.date || 0));
+  $("sumWho").textContent = `${all.length} envoi${all.length > 1 ? "s" : ""} au total`;
+  $("whoList").innerHTML = list.length ? list.map(({col, x}) => {
+    if (col === "sorties" || col === "repas") return itemHTML(x, "admin", col);
+    const dev = `<span class="tag who">📱 ${esc(devName(x.app))}</span>`;
+    if (col === "ticket") return `<div class="mini"><div class="meta" style="margin:0"><span class="tag">Ticket</span>${dev}<span class="when">${when(x.date)}</span></div><h4>${esc(x.qte)} × ${esc(x.nom)}${x.achete ? " ✓" : ""}</h4></div>`;
+    return `<div class="mini"><div class="meta" style="margin:0"><span class="tag">Goûts</span>${dev}<span class="when">${when(x.date)}</span></div><h4>${esc(x.prenom)}</h4><p>N'aime pas : ${(x.items || []).map(esc).join(", ")}</p></div>`;
+  }).join("") : `<div class="empty">Aucun envoi.</div>`;
+}
+$("devList").addEventListener("change", e => {
+  const id = e.target.dataset.dev; if (!id || !store) return;
+  store.upd("appareils", id, {nom: e.target.value.trim()}).then(() => toast("Nom enregistré ✓")).catch(console.warn);
+});
+$("devList").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.dev) e.target.blur(); });
+$("wDev").addEventListener("change", renderAdmin);
+$("wType").addEventListener("change", renderAdmin);
+
+/* ---------- Rendu général ---------- */
+function render(){
+  if (S.role === "jeune") {
+    const m = [...S.data.sorties, ...S.data.repas].filter(x => mine.has(x.id)).sort((a, b) => b.date - a.date);
+    const att = m.filter(x => x.statut === "attente").length;
+    $("sumMine").textContent = m.length ? `${m.length} envoi${m.length > 1 ? "s" : ""}${att ? ` · ${att} en attente` : ""}` : "Rien d'envoyé pour l'instant";
+    $("mine").innerHTML = m.length ? m.map(x => itemHTML(x, "jeune")).join("") : `<div class="empty">Tes demandes apparaîtront ici avec la réponse des éducateurs.</div>`;
+    const placed = S.data.menu.filter(x => x.slot).length;
+    $("sumJMenu").textContent = placed ? `${placed} repas au menu` : "Pas encore de menu";
+    if ($("accJMenu").open) renderMenuJeune();
+    if ($("accGouts").open) renderGouts();
+  }
+  if (S.role === "edu") {
+    for (const [c, b, s] of [["sorties", "bS", "sumS"], ["repas", "bR", "sumR"]]) {
+      const n = S.data[c].filter(x => x.statut === "attente").length;
+      $(b).textContent = n; $(b).dataset.n = n;
+      $(s).textContent = n ? `${n} en attente · ${S.data[c].length} au total` : `${S.data[c].length} au total, rien en attente`;
+      renderList(c);
+    }
+    const placed = S.data.menu.filter(m => m.slot).length;
+    $("sumM").textContent = `${placed} repas placé${placed > 1 ? "s" : ""} sur 18 cases`;
+    const nA = S.data.aversions.filter(a => (a.items || []).length).length;
+    $("sumA").textContent = nA ? `${nA} jeune${nA > 1 ? "s" : ""}` : "Aucune pour le moment";
+    renderMenuEdu();
+    renderAvEdu();
+  }
+  if (S.role === "admin") renderAdmin();
+  if (S.role === "ticket") renderTicket();
+}
+
+/* ---------- Démarrage ---------- */
+show();
+pickStore().then(s => {
+  store = s;
+  syncChip(s.mode === "local" ? "Local seulement" : s.mode === "Firebase" ? "Firebase ✓" : "Synchronisé ✓", s.mode !== "local");
+  COLS.forEach(c => s.sub(c, rows => {
+    if (c === "sorties" || c === "repas") S.data[c] = rows.map(r => ({...r, raison: r.raison ?? ""}));
+    else S.data[c] = rows;
+    if (c === "config") { S.config = rows.find(r => r.id === "app") || {}; S.cfgOk = true; checkCodes(); }
+    if (c === "appareils" && !S.devDone) {
+      S.devDone = true;
+      const me = rows.find(r => r.id === DEV);
+      if (!me) s.set("appareils", {id: DEV, nom: "", modele: modele(), premier: Date.now(), dernier: Date.now()}).catch(console.warn);
+      else if (Date.now() - (me.dernier || 0) > 3600e3) s.upd("appareils", DEV, {dernier: Date.now(), modele: modele()}).catch(console.warn);
+    }
+    render();
+  }, c === "config" ? () => { S.cfgOk = true; } : undefined));
+});
+}
+</script>
+</body>
+</html>
