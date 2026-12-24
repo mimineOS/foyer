@@ -1236,7 +1236,7 @@ const compteUser = c => ({uid: "c_" + c.id, email: c.id, name: c.prenom, compte:
   const f = $("fAuth"), err = f.querySelector(".err"), btn = f.querySelector(".go");
   f.onsubmit = async e => {
     e.preventDefault();
-    const raw = f.email.value.trim(), pass = f.pass.value;
+    const raw = f.email.value.trim(), pass = f.pass.value.trim(); // espace ajouté par le clavier
     if (raw.toUpperCase() === "ADMIN") { // compte ADMIN
       if (!S.cfgOk) { err.textContent = "Connexion en cours, réessaie dans un instant."; return; }
       if (pass === adminPass()) { ls.set("foyer_admin_code", adminPass()); f.pass.value = ""; err.textContent = ""; setRole("admin"); toast("Bienvenue ADMIN 🛡️"); }
