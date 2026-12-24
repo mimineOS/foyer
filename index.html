@@ -1018,27 +1018,76 @@ async function loadFb(file, v){
   }
   throw last;
 }
+const FOYER_DB = "https://foyer-sorties-repas-default-rtdb.europe-west1.firebasedatabase.app";
+// Base Firebase « Realtime Database », sans le module Google (marche avec VPN, bloqueurs et Firefox)
+function rtdbStore(base){
+  const enc = k => String(k).replace(/[.#$\[\]\/%]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  const dec = k => { try { return decodeURIComponent(k); } catch (e) { return k; } };
+  const url = p => `${base}/foyer/${p}.json`;
+  const clean = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
+  async function req(m, p, body){
+    const r = await fetch(url(p), {method: m, cache: "no-store", headers: {"Content-Type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(clean(body))});
+    if (!r.ok) throw new Error("Base " + r.status);
+    return r.json();
+  }
+  const listOf = v => Array.isArray(v) ? v.filter(x => x != null) : v && typeof v === "object" ? Object.values(v) : [];
+  const local = {}; // copie locale de chaque collection, mise à jour tout de suite (écran réactif)
+  const fire = {}, subs = {}, timers = {}; let started = false;
+  const LISTS = /^(mangeurs|cuisiniers|inscrits|vus|lus|items|list|rep|options|to)$/;
+  const doc = (c, id) => (local[c] ||= {})[enc(id)];
+  return {mode: "Firebase",
+    set(c, o){ (local[c] ||= {})[enc(o.id)] = clean(o); fire[c]?.(); return req("PUT", c + "/" + enc(o.id), o); },
+    upd(c, id, p){ const d = doc(c, id); if (d) Object.assign(d, clean(p)); fire[c]?.(); return req("PATCH", c + "/" + enc(id), p); },
+    del(c, id){ if (local[c]) delete local[c][enc(id)]; fire[c]?.(); return req("DELETE", c + "/" + enc(id)); },
+    field(c, id, path, v){ const parts = path.split("."); const d = doc(c, id); if (d) { let o = d; parts.slice(0, -1).forEach(k => o = (o[k] ||= {})); o[parts.at(-1)] = clean(v); } fire[c]?.();
+      return req("PUT", c + "/" + enc(id) + "/" + parts.map(enc).join("/"), v); },
+    async arr(c, id, f, add, vals){
+      const k = x => JSON.stringify(x);
+      let list = listOf(await req("GET", c + "/" + enc(id) + "/" + f));
+      list = add ? list.concat(vals.filter(v => !list.some(x => k(x) === k(v)))) : list.filter(x => !vals.some(v => k(v) === k(x)));
+      const d = doc(c, id); if (d) d[f] = list; fire[c]?.();
+      return req("PUT", c + "/" + enc(id) + "/" + f, list);
+    },
+    sub(c, f){ subs[c] = f; fire[c] = () => emit(c); if (!started) { started = true; setTimeout(start, 0); } else emit(c); }};
+  // une seule connexion en direct pour toute la base (un navigateur en ouvre au plus 6 par serveur)
+  function emit(c){
+    const f = subs[c]; if (!f) return;
+    clearTimeout(timers[c]); timers[c] = setTimeout(() => f(Object.entries(local[c] || {}).map(([k, v]) => {
+      const o = {...v}; for (const x in o) if (o[x] && typeof o[x] === "object" && !Array.isArray(o[x]) && LISTS.test(x)) o[x] = listOf(o[x]);
+      return {...o, id: o.id ?? dec(k)}; })), 30);
+  }
+  function apply(path, data, merge){
+    const ks = path.split("/").filter(Boolean);
+    if (!ks.length) { // toute la base
+      if (merge) { for (const k in data) { local[k] = data[k] || {}; emit(k); } }
+      else { for (const k of Object.keys(local)) if (!(data && k in data)) local[k] = {}; Object.assign(local, data || {}); Object.keys(subs).forEach(emit); }
+      return;
+    }
+    const c = ks[0]; let o = local; const rest = ks.slice(0, -1);
+    rest.forEach(k => o = (o[k] && typeof o[k] === "object") ? o[k] : (o[k] = {}));
+    const last = ks.at(-1);
+    if (merge) { const tgt = (o[last] && typeof o[last] === "object") ? o[last] : (o[last] = {}); for (const k in data) { if (data[k] === null) delete tgt[k]; else tgt[k] = data[k]; } }
+    else if (data === null) delete o[last]; else o[last] = data;
+    local[c] ||= {}; emit(c);
+  }
+  function start(){
+    let ok = false;
+    const es = new EventSource(`${base}/foyer.json`);
+    es.addEventListener("put", e => { const m = JSON.parse(e.data); apply(m.path, m.data, false); ok = true; syncState(true, "Synchronisé"); });
+    es.addEventListener("patch", e => { const m = JSON.parse(e.data); apply(m.path, m.data, true); });
+    es.addEventListener("cancel", () => syncState(false, "Accès refusé"));
+    es.onerror = () => syncState(false, "Reconnexion…");
+    // si le flux en direct est bloqué, on relit la base toutes les 6 s
+    setTimeout(function poll(){ if (ok) return; fetch(`${base}/foyer.json`, {cache: "no-store"}).then(r => r.json()).then(v => { apply("/", v || {}, false); syncState(true, "Synchronisé (lent)"); }).catch(() => {}); setTimeout(poll, 6000); }, 4000);
+  }
+}
 async function pickStore(){
   if (window.claude?.use) {
     const db = await Promise.race([window.claude.use("db"), new Promise(r => setTimeout(() => r(null), 10000))]).catch(() => null);
     if (db) return docStore(db, "partagé", (c, id) => db.doc(c + "/" + id));
   }
-  if (FIREBASE_CONFIG) {
-    try {
-      const v = "10.12.2";
-      await loadFb("firebase-app-compat.js", v);
-      await Promise.all([loadFb("firebase-firestore-compat.js", v), loadFb("firebase-auth-compat.js", v).catch(e => { S.authLoadErr = e; })]);
-      firebase.initializeApp(FIREBASE_CONFIG);
-      const fs = firebase.firestore();
-      try { fs.settings({experimentalForceLongPolling: true, merge: true}); } catch (e) {} // marche aussi dans les applis Android (WebView) et les réseaux filtrés
-      try { if (S.authLoadErr) throw S.authLoadErr; AUTH = authFirebase(firebase.auth()); }
-      catch (e) { console.warn("Firebase Auth indisponible", e); S.authErr = e; }
-      return docStore(fs, "Firebase", (c, id) => fs.collection(c).doc(id), firebase.firestore.FieldValue);
-    } catch (e) { console.warn("Firebase indisponible", e); S.authErr = e; }
-  }
-  // sur le vrai site, pas de faux comptes gardés sur l'appareil : on affiche le problème
-  if (!(S.authErr && location.protocol === "https:")) AUTH = authLocal();
-  return localStore();
+  if (location.protocol !== "file:") return rtdbStore(FOYER_DB);
+  return localStore(); // tests sur l'ordinateur
 }
 function syncState(on, t){ $("sync").classList.toggle("on", on); $("sync").title = t; }
 async function saveConfig(patch){
@@ -1048,7 +1097,7 @@ async function saveConfig(patch){
 }
 const AUTH_DOWN = "Le module de connexion n'a pas pu se charger. Un bloqueur de pubs, un VPN ou la protection anti-pistage de Firefox bloque peut-être Google : autorise ce site, puis appuie sur Réessayer.";
 const T0 = Date.now();
-const DB_DOWN = "La base de données ne répond pas. Ton VPN, ton bloqueur de pubs ou la protection anti-pistage de Firefox bloque sûrement Google (firestore.googleapis.com). Désactive-les pour ce site, puis appuie sur Réessayer.";
+const DB_DOWN = "La base de données ne répond pas. Vérifie ta connexion Internet (ou ton VPN), puis appuie sur Réessayer.";
 function dbWait(err){ if (Date.now() - T0 > 8000) err.innerHTML = esc(DB_DOWN) + ` <button type="button" class="link" onclick="location.reload()">Réessayer</button>`; else err.textContent = "Connexion en cours, réessaie dans un instant."; }
 const authWait = () => S.authErr ? AUTH_DOWN : "Connexion en cours, réessaie dans un instant.";
 const need = () => { if (!store) { toast("Connexion en cours, réessaie dans un instant"); return false; } return true; };
@@ -1176,7 +1225,7 @@ function authLocal(){ // sans Firebase (tests hors ligne) : comptes gardés sur 
   };
 }
 function onUser(u){
-  if (u && !u.compte && !/@modest\.id$/i.test(u.email || "")) { // ancien compte e-mail / Google : plus autorisé
+  if (u && !u.compte && !u.xm && !/@modest\.id$/i.test(u.email || "")) { // ancien compte e-mail / Google : plus autorisé
     if (AUTH) AUTH.out().catch(() => {});
     const er = $("fAuth").querySelector(".err"); if (er) er.textContent = "La connexion avec Gmail ou une adresse e-mail n'existe plus. Utilise ton identifiant ou Xmail.";
     u = null;
@@ -1304,17 +1353,12 @@ async function xmailWithPassword(addr, pw){
 }
 // Ouvre (ou crée) le compte Foyer relié à l'adresse Xmail
 async function loginWithXmail(r){
-  if (!AUTH) throw new Error(authWait());
   if (!r || !r.addr || !r.key) throw new Error("Réponse Xmail incomplète.");
-  const email = String(r.addr).toLowerCase(), pass = "xm-" + r.key;
-  ls.set("foyer_xm_addr", email.replace(/@modest\.id$/, ""));
+  const email = String(r.addr).toLowerCase(), id = email.replace(/@modest\.id$/, "");
+  ls.set("foyer_xm_addr", id);
   S.pendingPrenom = String(r.name || r.id || "").trim().split(/\s+/)[0].slice(0, 30);
-  try { await AUTH.signIn(email, pass); }
-  catch (e) {
-    if (!["auth/user-not-found","auth/invalid-credential","auth/invalid-login-credentials","auth/wrong-password"].includes(e.code)) throw e;
-    try { await AUTH.signUp(email, pass); }
-    catch (e2) { if (e2.code === "auth/email-already-in-use") throw new Error("Cette adresse a déjà un compte Foyer avec un autre mot de passe : connecte-toi avec l'e-mail et ce mot de passe."); throw e2; }
-  }
+  const u = {uid: "x_" + id.replace(/[^a-z0-9_-]/g, "_"), email, name: r.name || id, xm: 1};
+  ls.set("foyer_compte", u); onUser(u);
 }
 const xmErr = e => AUTH_ERR[e?.code] || e?.message || authMsg(e);
 $("goXmail").onclick = async () => {
@@ -2384,7 +2428,7 @@ pickStore().then(s => {
     if (c === "notifs") checkNewNotifs();
     render();
   }, c === "config" ? () => { S.cfgOk = true; } : undefined));
-  if (AUTH) AUTH.start(); else onUser(null);
+  onUser(null);
 });
 }
 </script>

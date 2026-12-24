@@ -43,15 +43,14 @@ p{color:#c5c8e8}
   <a class="admin" href="./?admin=1">Accès administrateur</a>
 </main>
 <script>
-const URL_CFG = "https://firestore.googleapis.com/v1/projects/foyer-sorties-repas/databases/(default)/documents/config/app?key=AIzaSyCjzBqU2GK2FjERaOTJu9c-c5r7T9MOz-Y";
-const val = v => v ? (v.stringValue ?? v.booleanValue ?? v.integerValue ?? "") : "";
+const URL_CFG = "https://foyer-sorties-repas-default-rtdb.europe-west1.firebasedatabase.app/foyer/config/app/maint.json";
 const ms = s => s ? new Date(s).getTime() : NaN;
 const fmt = s => new Date(s).toLocaleString("fr-FR", {weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"});
 async function check(){
   try {
     const r = await fetch(URL_CFG, {cache: "no-store"}); if (!r.ok) return;
-    const f = (await r.json()).fields?.maint?.mapValue?.fields || {};
-    const on = val(f.on) === true, debut = val(f.debut), fin = val(f.fin), msg = String(val(f.msg) || ""), now = Date.now();
+    const f = (await r.json()) || {};
+    const on = f.on === true, debut = f.debut || "", fin = f.fin || "", msg = String(f.msg || ""), now = Date.now();
     const active = on || (debut && now >= ms(debut) && (!fin || now < ms(fin)));
     if (!active) { location.replace("./"); return; }
     document.getElementById("msg").textContent = msg; document.getElementById("msg").classList.toggle("hide", !msg);
