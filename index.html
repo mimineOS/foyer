@@ -1030,7 +1030,7 @@ async function pickStore(){
       await Promise.all([loadFb("firebase-firestore-compat.js", v), loadFb("firebase-auth-compat.js", v).catch(e => { S.authLoadErr = e; })]);
       firebase.initializeApp(FIREBASE_CONFIG);
       const fs = firebase.firestore();
-      try { fs.settings({experimentalAutoDetectLongPolling: true, merge: true}); } catch (e) {} // marche aussi dans les applis Android (WebView) et les réseaux filtrés
+      try { fs.settings({experimentalForceLongPolling: true, merge: true}); } catch (e) {} // marche aussi dans les applis Android (WebView) et les réseaux filtrés
       try { if (S.authLoadErr) throw S.authLoadErr; AUTH = authFirebase(firebase.auth()); }
       catch (e) { console.warn("Firebase Auth indisponible", e); S.authErr = e; }
       return docStore(fs, "Firebase", (c, id) => fs.collection(c).doc(id), firebase.firestore.FieldValue);
@@ -1047,6 +1047,9 @@ async function saveConfig(patch){
   await store.set("config", o); S.config = o;
 }
 const AUTH_DOWN = "Le module de connexion n'a pas pu se charger. Un bloqueur de pubs, un VPN ou la protection anti-pistage de Firefox bloque peut-être Google : autorise ce site, puis appuie sur Réessayer.";
+const T0 = Date.now();
+const DB_DOWN = "La base de données ne répond pas. Ton VPN, ton bloqueur de pubs ou la protection anti-pistage de Firefox bloque sûrement Google (firestore.googleapis.com). Désactive-les pour ce site, puis appuie sur Réessayer.";
+function dbWait(err){ if (Date.now() - T0 > 8000) err.innerHTML = esc(DB_DOWN) + ` <button type="button" class="link" onclick="location.reload()">Réessayer</button>`; else err.textContent = "Connexion en cours, réessaie dans un instant."; }
 const authWait = () => S.authErr ? AUTH_DOWN : "Connexion en cours, réessaie dans un instant.";
 const need = () => { if (!store) { toast("Connexion en cours, réessaie dans un instant"); return false; } return true; };
 const touchDev = () => { if (store && S.devDone) store.upd("appareils", DEV, {dernier: Date.now()}).catch(() => {}); };
@@ -1238,7 +1241,7 @@ const compteUser = c => ({uid: "c_" + c.id, email: c.id, name: c.prenom, compte:
     e.preventDefault();
     const raw = f.email.value.trim(), pass = f.pass.value.trim(); // espace ajouté par le clavier
     if (raw.toUpperCase() === "ADMIN") { // compte ADMIN
-      if (!S.cfgOk) { err.textContent = "Connexion en cours, réessaie dans un instant."; return; }
+      if (!S.cfgOk) { dbWait(err); return; }
       if (pass === adminPass()) { ls.set("foyer_admin_code", adminPass()); f.pass.value = ""; err.textContent = ""; setRole("admin"); toast("Bienvenue ADMIN 🛡️"); }
       else err.textContent = "Identifiant ou mot de passe ADMIN incorrect.";
       return;
@@ -1247,7 +1250,7 @@ const compteUser = c => ({uid: "c_" + c.id, email: c.id, name: c.prenom, compte:
     const id = cleanId(raw);
     if (!id) { err.textContent = "Écris ton identifiant."; return; }
     if (!pass) { err.textContent = "Écris ton mot de passe."; return; }
-    if (!store || !S.cptLoaded) { err.textContent = "Connexion en cours, réessaie dans un instant."; return; }
+    if (!store || !S.cptLoaded) { dbWait(err); return; }
     err.textContent = ""; btn.disabled = true; btn.classList.add("busy");
     try {
       const c = S.data.comptes.find(x => x.id === id);
